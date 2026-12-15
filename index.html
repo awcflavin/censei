@@ -585,7 +585,7 @@ function home(){
       <div class="grid">${c.pct.map((a,i)=>tile(y.g[i],a)).join('')}</div>
       <p class="small soft" style="margin:0">${c.real?'Scored against all '+c.n+' players.':'Scored against the sample crowd: fewer than '+MIN+' people played.'}</p></div>`;
   }
-  app.innerHTML=`<div class="big-logo"><small>THE DAILY</small><span class="s">CENSEI</span></div>
+  app.innerHTML=`<div class="big-logo"><span class="s">CENSEI</span></div>
     <div class="chip" id="pc" hidden><i></i><span id="pcn"></span></div>
     <p>Seven yes-or-no questions, the same for everyone today. Answer each one, then guess how the crowd split.</p>
     <p class="demo-q" id="dq"></p>
