@@ -7,7 +7,7 @@
 <meta name="claude:search" content="The Split is a daily yes-or-no guessing game. Each day everyone gets the same seven questions; you answer each one, then drag a gold and white bar to guess what percentage of players said yes, and score up to 100 points for each guess. It is set in a night-time arena: on every reveal a samurai sprints in, draws his katana and brings it down through the bar exactly at the true split, shown either as a 3D armoured samurai, as an ink-brush silhouette against a red sun, or as a video clip the player uploads, and an animated crowd splits into two colours, with a countdown ring, confetti and a shareable emoji score grid, like Wordle-style daily games and crowd-polling party games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rubik+Mono+One&family=Yuji+Syuku&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#082625;--ink:#f3f7f5;--soft:#94b8b2;--panel:rgba(5,28,27,.78);--line:#1d4a47;--yes:#f7b733;--no:#e6f2ef;--hot:#ff7a59;--dark:#082625}
 :root[data-theme]{color-scheme:dark}
@@ -1152,6 +1152,172 @@ window.prepSam3=SAM3.prep;if(window.THREE)SAM3.prep();
 
 /* ---------- video clip reveal: any short samurai slash clip, placed and timed so the blade bites exactly at the true split.
    The clip and its settings are kept in this browser (IndexedDB). ---------- */
+/* ---------- anime cut-in reveal: a full-screen character intro (eyes close-up, name card), then he leaps out,
+   hangs in the air in front of the moon, and cuts; the whole screen splits along the cut, exactly at the true split. ---------- */
+const ANIME=(()=>{
+  const ez={o:k=>1-(1-k)**3,x:k=>k>=1?1:1-Math.pow(2,-10*k),i:k=>k*k*k,io:k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2,b:k=>1+2.6*(k-1)**3+1.6*(k-1)**2};
+  const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
+  const rng=s=>()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
+  try{document.fonts&&document.fonts.load('400 80px "Yuji Syuku"','斬')}catch(e){}
+  const V=(a,b)=>[a[0]+b[0],a[1]+b[1]],S=(a,k)=>[a[0]*k,a[1]*k],N=a=>{const l=Math.hypot(a[0],a[1])||1;return [a[0]/l,a[1]/l]},Pp=a=>[-a[1],a[0]];
+  // two hand-drawn key poses (held drawings, as in limited animation). Hip at the origin, facing +x, y down.
+  const KEY={
+    float:{ink:[
+      'M -4,-108 C 2,-114 14,-112 17,-102 C 19,-96 18,-90 15,-86 L 11,-84 C 6,-83 0,-85 -4,-90 C -8,-95 -8,-104 -4,-108 Z',
+      'M 18,-100 L 23,-93 L 14,-97 L 17,-110 L 7,-117 L 8,-111 L -2,-121 L -2,-114 L -14,-119 L -8,-110 L -21,-108 L -10,-102 L -19,-95 L -6,-96 Z',
+      'M -2,-90 L 8,-88 L 8,-80 L -4,-80 Z',
+      'M -6,-84 C 2,-86 10,-85 16,-82 C 21,-79 22,-72 20,-64 C 18,-54 13,-44 13,-36 L 15,-24 L -15,-24 L -12,-36 C -12,-46 -18,-58 -18,-68 C -18,-78 -12,-83 -6,-84 Z',
+      'M 14,-82 C 22,-88 28,-98 30,-104 C 36,-96 41,-84 39,-70 C 32,-68 22,-70 15,-73 Z',
+      'M -12,-82 C -20,-90 -26,-98 -28,-104 C -37,-94 -41,-79 -37,-66 C -30,-66 -20,-69 -14,-73 Z',
+      'M 12,-84 C 18,-92 22,-100 26,-110 C 28,-114 33,-112 34,-108 C 32,-100 26,-90 20,-78 Z',
+      'M 26,-112 C 20,-120 12,-128 3,-133 C 0,-131 0,-127 2,-126 C 10,-122 18,-114 24,-104 Z',
+      'M -10,-84 C -16,-92 -22,-98 -27,-106 C -30,-110 -34,-108 -33,-103 C -28,-94 -22,-86 -16,-76 Z',
+      'M -31,-106 C -24,-116 -14,-124 -4,-130 C -1,-131 1,-127 -1,-125 C -10,-119 -18,-112 -25,-102 Z',
+      'M -15,-32 L 15,-32 L 18,-10 C 8,6 -4,6 -18,-6 Z',
+      'M 15,-30 C 24,-24 34,-14 42,-2 C 46,4 46,10 44,14 C 46,24 50,34 55,45 L 21,49 C 24,38 24,28 22,18 C 16,14 8,8 2,2 Z',
+      'M 2,2 C 6,14 10,26 10,40 C 4,52 -6,62 -14,73 L -41,64 C -31,52 -24,40 -22,30 C -20,14 -18,-10 -15,-30 Z',
+      'M 31,48 L 40,48 L 44,59 L 35,60 Z','M -35,66 L -26,70 L -36,79 L -45,74 Z'],
+      hands:[[2,-129,5],[-3,-127,5]],grip:[0,-129],sd:[-.78,-.62],nape:[-6,-103],band:[[-6,-108],[16,-106]],eye:[[11,-98],[17,-99.5]],obi:[[-15,-35],[15,-35]],
+      pleats:[[24,-18,38,44],[30,-6,47,40],[-6,2,-26,62],[-12,-8,-34,58],[-2,-70,4,-40]]},
+    cut:{ink:[
+      'M 16,-86 C 20,-94 32,-94 36,-86 C 38,-80 36,-74 32,-70 L 28,-68 C 22,-68 17,-72 15,-77 C 14,-80 14,-83 16,-86 Z',
+      'M 17,-86 L 1,-97 L 11,-90 L -2,-85 L 13,-81 L 3,-75 L 17,-76 Z','M 19,-89 L 12,-101 L 25,-93 L 28,-103 L 33,-91 Z',
+      'M 18,-76 L 28,-70 L 22,-62 L 12,-68 Z',
+      'M -2,-72 C 8,-74 18,-70 26,-62 C 30,-56 28,-48 22,-42 C 18,-38 15,-34 14,-28 L -14,-26 C -14,-36 -16,-46 -14,-56 C -12,-66 -8,-71 -2,-72 Z',
+      'M 22,-58 C 30,-50 38,-42 44,-36 C 36,-29 24,-25 11,-25 C 15,-36 18,-48 22,-58 Z',
+      'M 0,-66 C -10,-75 -25,-80 -38,-78 C -29,-67 -16,-58 -4,-55 Z',
+      'M 18,-66 C 28,-56 36,-46 44,-38 C 52,-28 58,-20 64,-12 C 62,-6 58,-4 54,-8 C 48,-16 40,-26 34,-32 C 26,-40 18,-50 14,-58 Z',
+      'M -2,-66 C 10,-56 22,-46 32,-40 C 42,-32 50,-22 58,-16 C 56,-10 52,-8 48,-12 C 40,-20 30,-28 22,-32 C 12,-38 2,-50 -4,-58 Z',
+      'M -14,-30 L 14,-32 L 16,-10 C 6,4 -6,4 -16,-8 Z',
+      'M 14,-32 C 26,-22 38,-6 44,8 C 48,20 52,36 59,56 L 27,61 C 30,44 30,30 28,20 C 20,12 10,6 0,2 Z',
+      'M 0,0 C -16,8 -34,18 -54,24 C -66,30 -78,38 -93,45 L -99,23 C -84,17 -72,10 -60,4 C -44,-6 -30,-16 -14,-30 Z',
+      'M 39,59 L 59,59 L 61,65 L 37,65 Z','M -97,25 L -105,40 L -99,45 L -90,31 Z'],
+      hands:[[60,-11,5.5],[55,-14,5]],grip:[60,-12],sd:[.58,.81],nape:[16,-84],band:[[16,-87],[35,-90]],eye:[[30,-82],[36,-83]],obi:[[-14,-30],[14,-33]],
+      pleats:[[22,-22,42,58],[30,-10,52,54],[-10,-4,-84,36],[-20,-14,-70,22],[0,-62,6,-34]]}};
+  for(const kk in KEY)KEY[kk].ink=KEY[kk].ink.map(d=>new Path2D(d));
+
+  function figure(g,K,T,wd,o){
+    const poly=pts=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill()};
+    const rib=(a,dir,len,n,w0,w1,ph,amp)=>{let d=N(dir),c=a;const L=[],R=[];
+      for(let i=0;i<=n;i++){const u=i/n,w=mix(w0,w1,u),bend=Math.sin(T*9-u*5+ph)*amp*u,p=Pp(d),q=V(c,S(p,bend));L.push(V(q,S(p,w)));R.push(V(q,S(p,-w)));
+        c=V(c,S(d,len/n));d=N(V(d,S(Pp(d),Math.sin(T*7-u*4+ph)*.14)))}
+      poly(L.concat(R.reverse()))};
+    const body=()=>{rib(K.nape,V(wd,[-.2,.1]),64,12,5.5,.8,.7,6);rib(V(K.nape,[2,6]),V(wd,[0,.3]),46,10,4.5,.8,2.2,5);for(const p of K.ink)g.fill(p);
+      for(const [x,y,r] of K.hands){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+      const h=K.grip;g.save();g.translate(h[0],h[1]);g.rotate(Math.atan2(K.sd[1],K.sd[0]));g.fillRect(-26,-3,26,6);g.restore()};
+    // red ribbons stream behind everything
+    g.fillStyle=o.red;rib(K.band[0],V(wd,[0,-.1]),90,14,3.2,1,1.3,7);rib(K.band[0],V(wd,[0,.35]),66,12,2.7,.9,2.6,6);rib(K.obi[0],V(wd,[0,.4]),56,10,3.4,1.2,.5,6);
+    for(const [col,ox,oy] of o.rim){g.save();g.translate(ox,oy);g.fillStyle=col;body();g.restore()}
+    g.fillStyle=o.ink;body();
+    // pleat and fold highlights, then red headband and obi
+    if(o.line){g.strokeStyle=o.line;g.lineWidth=1.1;g.lineCap='round';for(const [a,b,c,d] of K.pleats){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}}
+    g.strokeStyle=o.red;g.lineCap='round';g.lineWidth=5;g.beginPath();g.moveTo(...K.band[0]);g.lineTo(...K.band[1]);g.stroke();
+    g.lineWidth=7;g.beginPath();g.moveTo(...K.obi[0]);g.lineTo(...K.obi[1]);g.stroke();
+    // katana
+    const h=V(K.grip,S(K.sd,4)),p=Pp(K.sd),L=[],R=[];
+    for(let i=0;i<=18;i++){const u=i/18,c=V(V(h,S(K.sd,4+150*u)),S(p,-Math.sin(u*Math.PI*.9)*5*u)),w=mix(2.3,.5,u*u);L.push(V(c,S(p,w)));R.push(V(c,S(p,-w)))}
+    g.fillStyle=o.blade;poly(L.concat(R.reverse()));g.fillStyle=o.gold;g.beginPath();g.ellipse(h[0],h[1],5.5,5.5,0,0,7);g.fill();
+    g.save();g.shadowColor=o.eye;g.shadowBlur=12;g.strokeStyle=o.eye;g.lineWidth=2.2;g.beginPath();g.moveTo(...K.eye[0]);g.lineTo(...K.eye[1]);g.stroke();g.restore();
+    return V(V(h,S(K.sd,154)),S(p,-4.5));
+  }
+
+  function play(host,o){
+    const W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2),mn=Math.min(W,H),cutX=o.cutX,mid=o.midY;
+    const cv=document.createElement('canvas');cv.width=W*dpr;cv.height=H*dpr;host.appendChild(cv);const g=cv.getContext('2d');
+    const f=cutX>=W/2?1:-1,k=Math.min(H*.7,W*1.25)/220;
+    const ht=document.createElement('canvas');ht.width=W;ht.height=H;{const q=ht.getContext('2d');q.fillStyle='#000';
+      for(let y=0;y<H;y+=12)for(let x=(y/12%2)*6;x<W;x+=12){const d=Math.hypot(x/W,(H-y)/H),r=Math.max(0,1-d*1.5)*6;if(r>.4){q.beginPath();q.arc(x,y,r,0,7);q.fill()}}}
+    const petals=Array.from({length:36},()=>({x:Math.random()*W,y:Math.random()*H,v:(30+Math.random()*60)*mn/800,r:Math.random()*6.28,s:(3+Math.random()*4)*mn/700}));
+    const sparks=[],root2=document.documentElement;
+    let T=1.2,last=performance.now(),boost=1,shake=0,snap=null,live=true;const done={};
+    const skip=()=>{boost=2.2};addEventListener('pointerdown',skip);
+    const stop=()=>{live=false;removeEventListener('pointerdown',skip);root2.style.filter='';app.style.transform=''};
+    // timeline (seconds)
+    const J0=1.2,J1=1.55,F1=2.3,C1=2.37,C2=2.45,S0=2.92,FADE=3.25,END=3.6;
+    const floatHip=[W/2,H*.55],cutHip=[cl(cutX-f*Math.min(W*.3,170*k*.55),W*.12,W*.88),H*.56];
+    const fig=(K,x,y,rot,T,wd,o2,sc=1,sx=1,sy=1)=>{g.save();g.translate(x,y);g.rotate(rot);g.scale(f*k*sc*sx,k*sc*sy);const tip=figure(g,KEY[K],T,[wd[0],wd[1]],o2);g.restore();return tip};
+    const lines=(cx,cy,n,seed,col,a,r0)=>{const r=rng(seed),R0=Math.hypot(W,H);g.strokeStyle=col;g.globalAlpha=a;
+      for(let i=0;i<n;i++){const an=r()*6.283,rr=r0*(.8+r()*.6);g.lineWidth=.8+r()*3.2;g.beginPath();g.moveTo(cx+Math.cos(an)*rr,cy+Math.sin(an)*rr);g.lineTo(cx+Math.cos(an)*R0,cy+Math.sin(an)*R0);g.stroke()}g.globalAlpha=1};
+    const kanji=(ch,x,y,sz,fill,stroke)=>{g.font=`400 ${sz}px "Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif`;g.textAlign='center';g.textBaseline='middle';
+      if(stroke){g.lineWidth=sz*.06;g.strokeStyle=stroke;g.lineJoin='round';g.strokeText(ch,x,y)}g.fillStyle=fill;g.fillText(ch,x,y)};
+    const crescent=(a,col,blur)=>{const P0=[W/2-f*W*.35,-H*.08],P1=[cutX+f*W*.18,mid],P2=[cutX-f*W*.02,H*1.1],th=mn*.07*a;
+      g.save();g.shadowColor=blur;g.shadowBlur=30;g.fillStyle=col;g.beginPath();g.moveTo(P0[0],P0[1]);g.quadraticCurveTo(P1[0]+f*th,P1[1],P2[0],P2[1]);
+      g.quadraticCurveTo(P1[0]-f*th*.2,P1[1],P0[0],P0[1]);g.fill();g.restore()};
+    const cutLine=(a,w)=>{g.save();g.globalAlpha=a;g.shadowColor='#fff';g.shadowBlur=22;g.fillStyle='#fff';g.fillRect(cutX-w/2,-20,w,H+40);g.fillStyle='#f7b733';g.fillRect(cutX-w/8,-20,w/4,H+40);g.restore()};
+
+    function scene(T,dt){
+      g.setTransform(dpr,0,0,dpr,0,0);g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+      const fs=Math.floor(T*14);   // background effects tick on their own, slower beat
+      if(T<F1){
+        // ---- he leaps out and hangs in the air in front of the moon
+        const fl=cl((T-J1+.05)/.15),jk=ez.x(cl((T-J0)/(J1-J0)));
+        const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#04090c');sky.addColorStop(1,'#0e2a2c');g.fillStyle=sky;g.fillRect(-40,-40,W+80,H+80);
+        if(fl<1){g.globalAlpha=1-fl;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#16494a');bg.addColorStop(1,'#041314');g.fillStyle=bg;g.fillRect(-40,-40,W+80,H+80);
+          const r=rng(fs*3+1);g.strokeStyle='#f7b733';for(let i=0;i<46;i++){const x=r()*W,y=r()*H,l=H*(.2+r()*.6);g.lineWidth=.8+r()*3.5;g.globalAlpha=(1-fl)*.55;g.beginPath();g.moveTo(x,y-l/2);g.lineTo(x,y+l/2);g.stroke()}g.globalAlpha=1}
+        const mx=floatHip[0],my=floatHip[1]-60*k,mr=mn*.38*(.9+.1*fl);
+        if(fl>0){g.globalAlpha=fl;const mg=g.createRadialGradient(mx,my,mr*.2,mx,my,mr*1.7);mg.addColorStop(0,'rgba(255,240,210,.35)');mg.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=mg;g.fillRect(0,0,W,H);
+          g.fillStyle='#fff3d6';g.beginPath();g.arc(mx,my,mr,0,7);g.fill();g.fillStyle='rgba(220,200,170,.35)';
+          for(const [a,b,c] of[[-.3,-.2,.18],[.25,.15,.12],[-.05,.35,.09],[.35,-.3,.07]]){g.beginPath();g.arc(mx+a*mr,my+b*mr,c*mr,0,7);g.fill()}
+          for(const p of petals){p.y+=p.v*dt*.6;p.x-=p.v*dt*.5*f;p.r+=dt*2;if(p.y>H+10)p.y=-10;if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+            g.fillStyle='#f7b733';g.save();g.translate(p.x,p.y);g.rotate(p.r);g.beginPath();g.ellipse(0,0,p.s,p.s*.45,0,0,7);g.fill();g.restore()}
+          g.globalAlpha=1}
+                const x=mix(W/2-f*W*.12,floatHip[0],jk),y=mix(H+140*k,floatHip[1],jk)-(T>J1?(T-J1)*14*k+Math.sin((T-J1)*2.4)*4*k:0);
+        const wd=T<1.5?[-.2,1]:[mix(-.2,-.95,cl((T-1.5)/.3)),mix(1,.28,cl((T-1.5)/.3))];
+        const rim=fl>.5?[['#fff3d6',-2.2,-1.6],['#f7b733',2,-1]]:[['#ffd27a',-2.4,-2.4]];
+        const zs=T<J1?mix(.55,1,jk):1,st=T<J1?mix(1.3,1,jk):T<J1+.12?mix(.9,1,ez.b(cl((T-J1)/.12))):1;if(T<J1)for(let j=3;j>=1;j--){g.globalAlpha=.12*j;fig('float',x,y+j*30*k*(1-jk),-f*.18*(1-jk),T,wd,{rim:[],ink:'#120605',red:'#120605',blade:'#120605',gold:'#120605',eye:'#120605'},zs*(1-j*.06),1/st,st)}g.globalAlpha=1;
+        const tip=fig('float',x,y,-f*.18*(1-jk)+f*.03*Math.sin(T*2),T,wd,{rim,ink:'#070304',red:'#f7b733',blade:'#dfe9ea',gold:'#f7b733',eye:'#fff1b8',line:fl>.5?'rgba(255,243,214,.22)':'rgba(255,210,122,.25)'},zs,1/st,st);
+        if(T>2.08){const z=Math.sin(Math.PI*cl((T-2.08)/.2))*mn*.07,tx=tip[0],ty=tip[1];
+          const sx=x+f*k*zs*tx,sy=y+k*zs*ty;g.fillStyle='#fff';g.save();g.shadowColor='#fff';g.shadowBlur=20;g.beginPath();
+          g.moveTo(sx,sy-z);g.lineTo(sx+z*.12,sy-z*.12);g.lineTo(sx+z,sy);g.lineTo(sx+z*.12,sy+z*.12);g.lineTo(sx,sy+z);g.lineTo(sx-z*.12,sy+z*.12);g.lineTo(sx-z,sy);g.lineTo(sx-z*.12,sy-z*.12);g.fill();g.restore()}
+        g.globalAlpha=.18;g.drawImage(ht,0,0);g.globalAlpha=1;
+        if(T<J0+.1){g.fillStyle=`rgba(255,255,255,${1-cl((T-J0)/.1)})`;g.fillRect(0,0,W,H)}
+      }else{
+        // ---- the cut
+        const wdC=[-.9,-.45];
+        if(T<C1){
+          g.fillStyle='#fff';g.fillRect(-40,-40,W+80,H+80);
+          const j=ez.o(cl((T-F1)/(C1-F1)));g.globalAlpha=.18;fig('float',floatHip[0],floatHip[1],0,T,wdC,{rim:[],ink:'#14403f',red:'#14403f',blade:'#14403f',gold:'#14403f',eye:'#14403f'});g.globalAlpha=1;
+          crescent(j,'#120605','rgba(0,0,0,0)');fig('cut',mix(floatHip[0],cutHip[0],j),mix(floatHip[1],cutHip[1],j),0,T,wdC,{rim:[],ink:'#120605',red:'#f7b733',blade:'#120605',gold:'#120605',eye:'#fff'});
+        }else if(T<C2){
+          g.fillStyle='#000';g.fillRect(-40,-40,W+80,H+80);crescent(1,'#fff','#fff');
+          fig('cut',cutHip[0],cutHip[1],0,T,wdC,{rim:[],ink:'#fff',red:'#fff',blade:'#fff',gold:'#fff',eye:'#000'});cutLine(1,6);
+        }else{
+          const bg=g.createRadialGradient(cutX,mid,mn*.1,cutX,mid,Math.hypot(W,H));bg.addColorStop(0,'#fff1b8');bg.addColorStop(.1,'#f7b733');bg.addColorStop(.42,'#14403f');bg.addColorStop(1,'#041314');g.fillStyle=bg;g.fillRect(-40,-40,W+80,H+80);
+          lines(cutX,mid,90,fs+99,'#f7b733',.28,mn*.22);
+          g.globalAlpha=.25;g.drawImage(ht,0,0);g.globalAlpha=1;
+          const ca=1-cl((T-C2)/.3);if(ca>0){g.globalAlpha=ca;crescent(1,'#fff','#f7b733');g.globalAlpha=1}
+          fig('cut',cutHip[0],cutHip[1],0,T,wdC,{rim:[['#f7b733',-2.2,-2],['#fff3d6',1.6,-1.4]],ink:'#070304',red:'#f7b733',blade:'#dfe9ea',gold:'#f7b733',eye:'#fff1b8',line:'rgba(255,200,140,.25)'});
+          const sk=cl((T-C2-.04)/.1),ks=mn*.27*(1+1.4*(1-ez.o(sk)));
+          if(sk>0){g.globalAlpha=sk;kanji('斬',cl(cutHip[0]-f*mn*.12,mn*.15,W-mn*.15),H*.13,ks,'#f7b733','#061a1b');g.globalAlpha=1}
+          cutLine(1,4+2*Math.sin(T*40));
+          for(const p of sparks){g.globalAlpha=1-p.l/p.m;g.strokeStyle=p.c;g.lineWidth=2.2;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);g.stroke()}g.globalAlpha=1;
+        }
+      }
+    }
+    function frame(now){
+      if(!live)return;if(!cv.isConnected||!o.live()){stop();return}
+      const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt*boost;
+      if(!done.imp&&T>=C1){done.imp=1;shake=26}
+      if(T>=C2&&T<S0&&Math.random()<.9)for(let i=0;i<3;i++){const y=Math.random()*H,sp=200+Math.random()*700;sparks.push({x:cutX,y,vx:(Math.random()<.5?-1:1)*sp,vy:-Math.random()*300,l:0,m:.25+Math.random()*.3,c:Math.random()<.5?'#fff7d6':'#f7b733'})}
+      for(const p of sparks){p.l+=dt;p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}for(let i=sparks.length-1;i>=0;i--)if(sparks[i].l>sparks[i].m)sparks.splice(i,1);
+      shake*=Math.pow(.02,dt);
+      if(T<S0)scene(T,dt*boost);
+      else{
+        // the screen itself falls apart along the cut, exactly at the split
+        if(!snap){scene(S0-.001,0);snap=document.createElement('canvas');snap.width=cv.width;snap.height=cv.height;snap.getContext('2d').drawImage(cv,0,0);done.split=1;o.split()}
+        const e=ez.i(cl((T-S0)/.6));g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(dpr,0,0,dpr,0,0);
+        for(const sd of[-1,1]){g.save();g.globalAlpha=1-e*.5;g.translate(cutX+sd*W*.75*e,H/2+H*.35*e*e);g.rotate(sd*.14*e);g.translate(-cutX,-H/2);
+          g.beginPath();sd<0?g.rect(-20,-H,cutX+20,H*3):g.rect(cutX,-H,W+20-cutX,H*3);g.clip();g.drawImage(snap,0,0,W,H);g.restore()}
+        cutLine(1-e,4);
+      }
+      if(!done.fade&&T>=FADE){done.fade=1;o.fade()}
+      if(T>=END){stop();o.done();return}
+      requestAnimationFrame(frame)}
+    requestAnimationFrame(frame);
+  }
+  return {play};
+})();
+
 const CLIP=(()=>{
   let url=null,cal=null;
   const db=()=>new Promise((res,rej)=>{const q=indexedDB.open('split-fx',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
@@ -1226,10 +1392,10 @@ const CLIP=(()=>{
 
 /* ---------- reveal style switch, and the clip set-up panel ---------- */
 const FXUI=(()=>{
-  const MODES={'3d':'3D samurai',ink:'Ink cut-in',clip:'Video clip'};
+  const MODES={anime:'Anime cut-in','3d':'3D samurai',ink:'Ink cut-in',clip:'Video clip'};
   // ?fx=ink (or 3d, clip) in the address picks a style for that page, handy for comparing side by side
   let qp=new URLSearchParams(location.search).get('fx');if(!MODES[qp])qp=null;
-  const mode=()=>qp||(MODES[store.get('fxmode')]?store.get('fxmode'):'3d');
+  const mode=()=>qp||(MODES[store.get('fxmode')]?store.get('fxmode'):'anime');
   const btn=document.createElement('button');btn.id='fxbtn';btn.type='button';document.body.appendChild(btn);
   const lbl=()=>{btn.textContent='✦ Reveal: '+MODES[mode()]+(mode()==='clip'&&!CLIP.has()?' (no clip yet)':'')};
   const pn=document.createElement('div');pn.id='fxp';pn.hidden=true;
@@ -1287,10 +1453,10 @@ function samuraiCut(a,after){
   const rb=$('rb'),sl=$('sl');let r=rb.getBoundingClientRect();
   const dy=r.top+r.height/2-innerHeight*.56;if(Math.abs(dy)>20){scrollBy(0,dy);r=rb.getBoundingClientRect()}
   clearFx();
-  const mode=FXUI.mode(),useClip=mode==='clip'&&CLIP.has(),use3=!useClip&&SAM3.ok();
-  fx.innerHTML='<div class="lb t"></div><div class="lb b"></div><div class="vig"></div>'+(use3||useClip?'':'<canvas></canvas>');
+  const mode=FXUI.mode(),useClip=mode==='clip'&&CLIP.has(),useAn=!useClip&&(mode==='anime'||mode==='clip'),use3=!useClip&&!useAn&&SAM3.ok();
+  fx.innerHTML=useAn?'':'<div class="lb t"></div><div class="lb b"></div><div class="vig"></div>'+(use3||useClip?'':'<canvas></canvas>');
   requestAnimationFrame(()=>fx.classList.add('on'));
-  (useClip?(c,o)=>CLIP.play(fx,o):use3?(c,o)=>SAM3.play(fx,{...o,style:mode==='ink'?'ink':'3d'}):SAM.play)(fx.querySelector('canvas'),{r,cutX:r.left+r.width*a/100,midY:r.top+r.height/2,
+  (useClip?(c,o)=>CLIP.play(fx,o):useAn?(c,o)=>ANIME.play(fx,o):use3?(c,o)=>SAM3.play(fx,{...o,style:mode==='ink'?'ink':'3d'}):SAM.play)(fx.querySelector('canvas'),{r,cutX:r.left+r.width*a/100,midY:r.top+r.height/2,
     live:()=>rb.isConnected&&screen==='reveal',
     cut:deg=>sl.animate([{opacity:0,transform:`rotate(${deg}deg) scaleY(0)`},{opacity:1,transform:`rotate(${deg}deg) scaleY(1)`}],{duration:110,fill:'forwards'}),
     split:()=>{
