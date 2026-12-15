@@ -9,8 +9,8 @@ After each guess, a samurai reveals the true split by cutting through it exactly
 Tap **✦ Reveal** in the bottom-right corner to choose one:
 
 - **Anime cut-in** (default): a full-screen, hand-drawn swordsman leaps out through speed lines, hangs in the air in front of the moon, then strikes. After a smear frame and an inverted impact frame, the whole screen splits apart along the cut, exactly at the true split.
-- **3D samurai**: an armoured samurai built in three.js sprints in, leaps, draws and brings the katana down through the bar at the split.
-- **Ink cut-in**: the same motion drawn as a black ink silhouette against a red sun on paper, with brush-stroke slashes and ink splatter.
+- **3D samurai**: an armoured samurai in black lacquer and gold lacing, built in three.js, sprints in, leaps, draws and brings the katana down through the bar at the split.
+- **Ink cut-in**: the same motion drawn as a teal ink silhouette against a yellow sun on pale paper, with brush-stroke slashes and ink splatter.
 - **Video clip**: upload any short slash video, mark the frame and the spot where the blade hits, and the game places and times the clip so the cut lands on the split. It can remove plain or green backgrounds. The clip is stored in your browser only.
 
 Adding `?fx=anime`, `?fx=ink`, `?fx=3d` or `?fx=clip` to the address picks a style for that page.
