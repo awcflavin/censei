@@ -1543,11 +1543,10 @@ const RANK_ART=(()=>{
 
     // the warrior: horned helmet with a gold crest, lacquered shoulder plates, katana raised behind him
     'Samurai':id=>frame(id,Y,'#235a55',raysOf(Y,12,.1),
-      P('M150 200 L46 34 L52 30 L160 192 Z',STEEL,3)+L('M54 38 L150 190',CS,2)
+      hilt(STEEL,'#b8c8cb',Y,'#10201f',Y,Y)+'<g transform="translate(240 0) scale(-1 1)">'+hilt(STEEL,'#b8c8cb',Y,'#10201f',Y,Y)+'</g>'
       +ears(122)+neck+body('#14302f','#0b1e1e','#0a2423')
       +P('M14 206 L72 186 L80 240 L22 256 Z','#10201f')+L('M24 216 L74 200 M27 230 L77 214 M30 244 L79 228',Y,3)
       +P('M226 206 L168 186 L160 240 L218 256 Z','#10201f')+L('M216 216 L166 200 M213 230 L163 214 M210 244 L161 228',Y,3)
-      +P('M148 168 L176 160 L182 172 L154 182 Z',Y,3)+P('M170 166 L200 156 Q206 160 204 166 L176 176 Z','#1d2a2c',3)
       +head(46)
       +P('M70 102 C60 118 58 144 64 158 L86 150 L84 112 Z','#10201f')+L('M64 126 L84 122 M63 140 L85 136',Y,3)
       +P('M170 102 C180 118 182 144 176 158 L154 150 L156 112 Z','#10201f')+L('M176 126 L156 122 M177 140 L155 136',Y,3)
