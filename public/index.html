@@ -1524,6 +1524,13 @@ const RANK_ART=(()=>{
     +P('M-24 -6 L24 -6 Q29 0 24 6 L-24 6 Q-29 0 -24 -6 Z',guard,3)
     +P('M-5 -6 L5 -6 L5 -44 L-5 -44 Z',grip,3)+L('M-5 -12 L5 -18 M-5 -22 L5 -28 M-5 -32 L5 -38',wrap,1.8)
     +`<circle cx="0" cy="-50" r="7" fill="${pommel}" ${s(3)}/>`+'</g>';
+  // a katana worn across the back: lacquered scabbard, round tsuba, long diamond-wrapped grip
+  const katana=()=>`<g transform="translate(62 158) rotate(-24)">`
+    +P('M-6 4 Q-5 40 -2 76 L9 76 Q6 40 6 4 Z','#0b1514',3.2)+P('M-7 4 L7 4 L7 11 L-7 11 Z',Y,2.5)
+    +`<ellipse cx="0" cy="0" rx="14" ry="5" fill="#1d2a2c" ${s(3)}/>`+L('M-9 0 L9 0',Y,2)
+    +P('M-5.5 -5 L5.5 -5 L5 -58 L-5 -58 Z','#10201f',3)
+    +L('M-5 -10 L5 -18 L-5 -26 L5 -34 L-5 -42 L5 -50 L-5 -56 M5 -10 L-5 -18 L5 -26 L-5 -34 L5 -42 L-5 -50 L5 -56',Y,1.6)
+    +P('M-6.5 -58 L6.5 -58 L5.5 -66 Q0 -69 -5.5 -66 Z',Y,2.5)+'</g>';
   const ART={
     // the old master: long white brows and beard, eyes closed in calm, a sheathed sword and a golden halo
     'Sensei':id=>frame(id,Y,'#2c6a63',raysOf(Y,16,.22)+`<circle cx="120" cy="104" r="70" fill="${Y}" opacity=".16"/>`,
@@ -1543,7 +1550,7 @@ const RANK_ART=(()=>{
 
     // the warrior: horned helmet with a gold crest, lacquered shoulder plates, katana raised behind him
     'Samurai':id=>frame(id,Y,'#235a55',raysOf(Y,12,.1),
-      hilt(STEEL,'#b8c8cb',Y,'#10201f',Y,Y)+'<g transform="translate(240 0) scale(-1 1)">'+hilt(STEEL,'#b8c8cb',Y,'#10201f',Y,Y)+'</g>'
+      katana()+'<g transform="translate(240 0) scale(-1 1)">'+katana()+'</g>'
       +ears(122)+neck+body('#14302f','#0b1e1e','#0a2423')
       +P('M14 206 L72 186 L80 240 L22 256 Z','#10201f')+L('M24 216 L74 200 M27 230 L77 214 M30 244 L79 228',Y,3)
       +P('M226 206 L168 186 L160 240 L218 256 Z','#10201f')+L('M216 216 L166 200 M213 230 L163 214 M210 244 L161 228',Y,3)
@@ -1567,7 +1574,7 @@ const RANK_ART=(()=>{
       +L('M91 114 Q103 108 116 114',O,3)+L('M149 114 Q137 108 124 114',O,3)
       +P('M86 105 L115 108 L115 113 L87 111 Z',HAIR,2)+P('M154 105 L125 108 L125 113 L153 111 Z',HAIR,2)
       +nose+L('M107 140 Q121 146 135 138',O,3.8)+L('M113 149 Q121 151 129 149',SKS,2.2)+blush(.15)
-      +sparkle(196,48,8,C)),
+      ),
 
     // the apprentice: young and eager, topknot, sweat on the brow, a wooden practice sword on the shoulder
     'Apprentice':id=>frame(id,C,'#1b4744','',
