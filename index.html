@@ -624,7 +624,9 @@ function ask(){
   const gs=$('gs'),gb=$('gb');
   gs.oninput=()=>{guess=+gs.value;setBar(gb,guess);gb.querySelector('.grip').style.left=guess+'%'};
   $('lock').onclick=()=>lockIn(false);
-  const t0=Date.now();clearInterval(timer);
+  // the clock starts the first time a question is shown and is saved, so reloading resumes it instead of restarting it
+  if(!(st.open&&st.open.q===cur)){st.open={q:cur,t:Date.now()};store.set(TK,st)}
+  const t0=st.open.t;clearInterval(timer);
   timer=setInterval(()=>{
     const left=Math.max(0,SECS-(Date.now()-t0)/1000),c=$('clk');if(!c){clearInterval(timer);return}
     c.textContent=Math.ceil(left);$('ck').classList.toggle('low',left<=5);
@@ -636,7 +638,7 @@ function ask(){
 
 function lockIn(timeout){
   clearInterval(timer);scene.tense=0;
-  st.a[cur]=pick;st.g[cur]=pick==null?null:guess;
+  st.a[cur]=pick;st.g[cur]=pick==null?null:guess;delete st.open;
   if(cur===N-1)st.done=true;
   store.set(TK,st);
   reveal(timeout);
