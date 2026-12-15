@@ -110,6 +110,10 @@ button:disabled{opacity:.35;cursor:default}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:none}}
 .verdict{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0}
 .verdict span:last-child{flex:1 1 220px}
+.rankrow{display:flex;align-items:center;gap:clamp(10px,3vw,28px);margin:4px 0 6px}
+.rankrow .score{flex-wrap:nowrap;white-space:nowrap}
+.rankart{width:clamp(82px,23vw,184px);flex:none;animation:rk .55s 1.2s both cubic-bezier(.3,1.6,.5,1)}
+.rankart svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
 .rank{font:clamp(34px,7vw,52px)/1 Anton,Impact,sans-serif;color:var(--yes);letter-spacing:.02em;margin:6px 0 12px;opacity:0;animation:rk .5s 1.25s both cubic-bezier(.3,1.6,.5,1)}
 @keyframes rk{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
 .hn{display:block;font:clamp(26px,5vw,34px)/1.05 Anton,Impact,sans-serif;color:var(--yes);letter-spacing:.02em;margin-bottom:4px}
@@ -1483,19 +1487,141 @@ function samuraiCut(a,after){
     done:()=>{clearFx();after()}});
 }
 
+/* ---------- rank portraits: flat cartoon busts in the game's teal, gold and cream, with ink outlines ---------- */
+const RANK_ART=(()=>{
+  const O='#061a1b',SK='#f4c9a1',SKS='#d9a27a',Y='#f7b733',YD='#b9801c',C='#e6f2ef',CS='#b9cfca',HAIR='#0f1a1c',STEEL='#dfe9ea',WOOD='#a8743a';
+  const s=(w=4)=>`stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const P=(d,fill,w=4,extra='')=>`<path d="${d}" fill="${fill}" ${fill==='none'?`stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:s(w)} ${extra}/>`;
+  const L=(d,col,w)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // shared parts
+  const ears=(cy=118)=>`<ellipse cx="79" cy="${cy}" rx="8" ry="11" fill="${SK}" ${s()}/><ellipse cx="161" cy="${cy}" rx="8" ry="11" fill="${SK}" ${s()}/>`;
+  const head=(ry=46)=>`<ellipse cx="120" cy="112" rx="42" ry="${ry}" fill="${SK}" ${s()}/>`;
+  const neck=`<path d="M104 146 L104 182 L136 182 L136 146 Z" fill="${SKS}" ${s()}/>`;
+  const blush=(o=.45)=>`<ellipse cx="94" cy="130" rx="8" ry="4.5" fill="#ef8f6a" opacity="${o}"/><ellipse cx="146" cy="130" rx="8" ry="4.5" fill="#ef8f6a" opacity="${o}"/>`;
+  const nose=L('M119 118 Q124 126 118 129',SKS,3);
+  // a kimono or gi: shoulders, a V of skin and lapels
+  const body=(fill,lapel,shade)=>P('M14 252 C22 200 66 178 120 178 C174 178 218 200 226 252 Z',fill)
+    +`<path d="M100 179 L120 214 L140 179 Z" fill="${SKS}"/>`
+    +P('M92 180 L120 226 L116 252 L100 252 L84 186 Z',lapel,3)+P('M148 180 L120 226 L124 252 L140 252 L156 186 Z',lapel,3)
+    +(shade?L('M46 214 Q60 232 58 252',shade,4)+L('M194 214 Q180 232 182 252',shade,4):'');
+  const eyesOpen=(px=0,py=0,r=6.5,lx=103,rx=137,y=114)=>`<ellipse cx="${lx}" cy="${y}" rx="9.5" ry="10.5" fill="#fff" ${s(3.5)}/><ellipse cx="${rx}" cy="${y}" rx="9.5" ry="10.5" fill="#fff" ${s(3.5)}/>`
+    +`<circle cx="${lx+px}" cy="${y+py}" r="${r}" fill="${O}"/><circle cx="${rx+px}" cy="${y+py}" r="${r}" fill="${O}"/>`
+    +`<circle cx="${lx+px-2.2}" cy="${y+py-2.6}" r="2.2" fill="#fff"/><circle cx="${rx+px-2.2}" cy="${y+py-2.6}" r="2.2" fill="#fff"/>`;
+  const frame=(id,ring,inner,rays,content)=>`<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img">
+    <defs><radialGradient id="bg${id}" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="${inner}"/><stop offset="1" stop-color="#071d1d"/></radialGradient>
+    <clipPath id="cl${id}"><circle cx="120" cy="120" r="110"/></clipPath></defs>
+    <circle cx="120" cy="120" r="110" fill="url(#bg${id})"/>
+    <g clip-path="url(#cl${id})">${rays||''}${content}</g>
+    <circle cx="120" cy="120" r="110" fill="none" stroke="${O}" stroke-width="9"/><circle cx="120" cy="120" r="110" fill="none" stroke="${ring}" stroke-width="5"/></svg>`;
+  const raysOf=(col,n,op)=>{let r='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=a+Math.PI/n*.55,R=200;
+    r+=`<path d="M120 110 L${(120+Math.cos(a)*R).toFixed(1)} ${(110+Math.sin(a)*R).toFixed(1)} L${(120+Math.cos(b)*R).toFixed(1)} ${(110+Math.sin(b)*R).toFixed(1)} Z" fill="${col}" opacity="${op}"/>`}return r};
+  const sparkle=(x,y,k,col=Y)=>`<path d="M${x} ${y-k} L${x+k*.28} ${y-k*.28} L${x+k} ${y} L${x+k*.28} ${y+k*.28} L${x} ${y+k} L${x-k*.28} ${y+k*.28} L${x-k} ${y} L${x-k*.28} ${y-k*.28} Z" fill="${col}" ${s(2.5)}/>`;
+  const drop=(x,y,k=1)=>`<path d="M${x} ${y} C${x+6*k} ${y+9*k} ${x+7*k} ${y+15*k} ${x} ${y+17*k} C${x-7*k} ${y+15*k} ${x-6*k} ${y+9*k} ${x} ${y} Z" fill="#bfe8f2" ${s(2.5)}/>`;
+
+  const ART={
+    // the old master: long white brows and beard, eyes closed in calm, a sheathed sword and a golden halo
+    'Sensei':id=>frame(id,Y,'#2c6a63',raysOf(Y,16,.22)+`<circle cx="120" cy="104" r="70" fill="${Y}" opacity=".16"/>`,
+      // sheathed katana standing at his shoulder
+      P('M178 252 L178 128 Q178 122 184 122 L190 122 Q196 122 196 128 L196 252 Z','#122b2a')+L('M187 132 L187 248',YD,2)
+      +P('M174 116 L200 116 L200 124 L174 124 Z',Y,3)+P('M180 116 L180 62 Q180 56 187 56 Q194 56 194 62 L194 116 Z','#1d2a2c',3)
+      +L('M181 66 L193 78 M181 78 L193 90 M181 90 L193 102 M193 66 L181 78 M193 78 L181 90 M193 90 L181 102',Y,2.2)
+      +ears(120)+neck+body('#174744',Y,'#0e3331')+head(47)
+      +P('M80 104 C70 100 66 116 74 128 C78 120 80 112 84 108 Z',C,3)+P('M160 104 C170 100 174 116 166 128 C162 120 160 112 156 108 Z',C,3)
+      +L('M100 80 Q120 73 140 80',SKS,3)+L('M106 88 Q120 83 134 88',SKS,3)
+      +P('M86 124 C84 152 98 176 108 200 L114 218 L120 234 L126 218 L132 200 C142 176 156 152 154 124 C144 140 132 146 120 146 C108 146 96 140 86 124 Z',C,3.5)
+      +L('M110 160 L114 190 M130 160 L126 190 M120 164 L120 206',CS,2.5)
+      +P('M94 134 C102 125 113 127 120 133 C127 127 138 125 146 134 C138 139 128 141 120 137 C112 141 102 139 94 134 Z',C,3)
+      +P('M88 104 C96 96 106 96 113 101 C106 103 98 108 90 116 C86 112 85 108 88 104 Z',C,3)+P('M152 104 C144 96 134 96 127 101 C134 103 142 108 150 116 C154 112 155 108 152 104 Z',C,3)
+      +L('M96 114 Q103 120 110 114',O,4)+L('M130 114 Q137 120 144 114',O,4)+nose+blush(.3)
+      +sparkle(46,64,10)+sparkle(196,40,7)+sparkle(30,124,6)),
+
+    // the warrior: horned helmet with a gold crest, lacquered shoulder plates, katana raised behind him
+    'Samurai':id=>frame(id,Y,'#235a55',raysOf(Y,12,.1),
+      P('M150 200 L46 34 L52 30 L160 192 Z',STEEL,3)+L('M54 38 L150 190',CS,2)
+      +ears(122)+neck+body('#14302f','#0b1e1e','#0a2423')
+      +P('M14 206 L72 186 L80 240 L22 256 Z','#10201f')+L('M24 216 L74 200 M27 230 L77 214 M30 244 L79 228',Y,3)
+      +P('M226 206 L168 186 L160 240 L218 256 Z','#10201f')+L('M216 216 L166 200 M213 230 L163 214 M210 244 L161 228',Y,3)
+      +P('M148 168 L176 160 L182 172 L154 182 Z',Y,3)+P('M170 166 L200 156 Q206 160 204 166 L176 176 Z','#1d2a2c',3)
+      +head(46)
+      +P('M70 102 C60 118 58 144 64 158 L86 150 L84 112 Z','#10201f')+L('M64 126 L84 122 M63 140 L85 136',Y,3)
+      +P('M170 102 C180 118 182 144 176 158 L154 150 L156 112 Z','#10201f')+L('M176 126 L156 122 M177 140 L155 136',Y,3)
+      +P('M72 100 C72 62 96 48 120 48 C144 48 168 62 168 100 Z','#152625')+L('M96 54 Q94 76 96 98 M120 48 L120 98 M144 54 Q146 76 144 98',Y,2)
+      +P('M62 98 L178 98 L172 110 L68 110 Z','#0b1514')
+      +P('M120 74 C102 66 86 46 82 16 C98 36 110 48 120 56 C130 48 142 36 158 16 C154 46 138 66 120 74 Z',Y,3.5)+`<circle cx="120" cy="74" r="9" fill="${Y}" ${s(3)}/><circle cx="120" cy="74" r="3.5" fill="${O}"/>`
+      +eyesOpen(1,1,5.5,103,137,125)+P('M90 112 L114 116 L113 120 L89 117 Z',O,2)+P('M150 112 L126 116 L127 120 L151 117 Z',O,2)
+      +L('M119 128 Q124 135 118 138',SKS,3)+L('M108 150 Q120 145 132 150',O,4)+P('M104 143 C110 139 116 141 120 143 C124 141 130 139 136 143 C130 145 124 145 120 144 C116 145 110 145 104 143 Z',HAIR,2)),
+
+    // the swordsman: spiky hair, gold headband streaming, a cocky grin and a hilt over his shoulder
+    'Swordsman':id=>frame(id,C,'#1f514d','',
+      P('M58 252 L84 150 L92 152 L68 252 Z','#1d2a2c',3)+P('M70 164 L98 172 L96 180 L68 172 Z',Y,3)+P('M84 152 L94 112 L104 115 L94 154 Z','#1d2a2c',3)
+      +L('M88 122 L100 132 M86 134 L98 142 M100 118 L90 130',Y,2)
+      +P('M164 100 C186 92 204 98 224 84 C218 102 200 110 180 110 Z',Y,3)+P('M164 108 C182 112 196 124 214 124 C204 136 184 130 168 118 Z',YD,3)
+      +ears(118)+neck+body(C,'#174744',CS)+head(46)
+      +P('M72 112 L66 74 L86 86 L86 54 L104 74 L118 40 L130 70 L148 50 L150 82 L170 70 L168 112 C152 92 138 88 120 88 C102 88 88 92 72 112 Z',HAIR)
+      +P('M76 94 C100 84 140 84 164 94 L164 108 C140 98 100 98 76 108 Z',Y,3.5)
+      +`<path d="M91 120 Q103 109 116 117 Q104 127 91 120 Z" fill="#fff" ${s(3.5)}/><path d="M149 120 Q137 109 124 117 Q136 127 149 120 Z" fill="#fff" ${s(3.5)}/>`
+      +`<circle cx="105" cy="118.5" r="4.8" fill="${O}"/><circle cx="135" cy="118.5" r="4.8" fill="${O}"/><circle cx="103.6" cy="116.8" r="1.5" fill="#fff"/><circle cx="133.6" cy="116.8" r="1.5" fill="#fff"/>`
+      +L('M91 114 Q103 108 116 114',O,3)+L('M149 114 Q137 108 124 114',O,3)
+      +P('M86 105 L115 108 L115 113 L87 111 Z',HAIR,2)+P('M154 105 L125 108 L125 113 L153 111 Z',HAIR,2)
+      +nose+L('M107 140 Q121 146 135 138',O,3.8)+L('M113 149 Q121 151 129 149',SKS,2.2)+blush(.15)
+      +sparkle(196,48,8,C)),
+
+    // the apprentice: young and eager, topknot, sweat on the brow, a wooden practice sword on the shoulder
+    'Apprentice':id=>frame(id,C,'#1b4744','',
+      ''
+      +ears(120)+`<path d="M102 144 L101 184 L139 184 L138 144 Z" fill="${SKS}" ${s()}/>`+body(C,HAIR,CS)+`<g transform="translate(54 246) rotate(-50)">`+P('M66 -7 L232 -6 Q248 -5 250 0 Q248 5 232 6 L66 7 Z','#d9a35e',3.5)+L('M80 -1.5 L236 -1',`#b07a3c`,2)+L('M100 3 L160 3.5 M180 -3.5 L222 -3',`#b07a3c`,1.6)+P('M-4 -6 L62 -6 L62 6 L-4 6 Z','#3a2614',3)+L('M8 -6 L16 6 M20 -6 L28 6 M32 -6 L40 6 M44 -6 L52 6',Y,2)+`<ellipse cx="64" cy="0" rx="5" ry="14" fill="#2a1c10" ${s(3)}/>`+'</g>'
+      +P('M78 108 C78 78 96 62 120 62 C144 62 162 78 162 108 L160 130 C157 148 142 160 120 162 C98 160 83 148 80 130 Z',SK)
+      +P('M76 108 C72 76 92 56 120 56 C148 56 168 76 164 108 L160 108 L158 92 L82 92 L80 108 Z',HAIR)
+      +P('M90 60 L96 50 L102 58 L110 48 L116 57 L124 47 L130 57 L138 49 L142 59 L150 54 L150 64 L90 66 Z',HAIR,3)
+      +P('M79 104 L87 104 L87 124 L81 121 Z',HAIR,2)+P('M161 104 L153 104 L153 124 L159 121 Z',HAIR,2)
+      +P('M77 88 C100 80 140 80 163 88 L163 100 C140 92 100 92 77 100 Z',C,3.5)
+      +P('M160 90 C176 84 188 88 202 80 C198 94 184 98 168 98 Z',C,3)+P('M160 96 C174 102 182 112 196 114 C186 122 172 116 162 104 Z',CS,3)
+      +`<ellipse cx="104" cy="119" rx="8.5" ry="7.5" fill="#fff" ${s(3.2)}/><ellipse cx="136" cy="119" rx="8.5" ry="7.5" fill="#fff" ${s(3.2)}/>`
+      +`<circle cx="105" cy="119.5" r="4.6" fill="${O}"/><circle cx="135" cy="119.5" r="4.6" fill="${O}"/><circle cx="103.6" cy="117.8" r="1.5" fill="#fff"/><circle cx="133.6" cy="117.8" r="1.5" fill="#fff"/>`
+      +P('M90 108 L115 105 L115 111 L91 113 Z',HAIR,2)+P('M150 108 L125 105 L125 111 L149 113 Z',HAIR,2)
+      +nose+P('M102 137 Q121 156 140 136 Q121 143 102 137 Z','#fff',3.5)+L('M112 154 Q120 157 128 154',SKS,2.2)
+      +drop(170,66,1.1)),
+
+    // the rookie: a foot soldier's hat slipping over one eye, wide nervous eyes, sweat flying
+    'Rookie':id=>frame(id,CS,'#173b39','',
+      ears(120)+neck+body('#3b5a57','#22383a','#2d4846')+head(45)
+      +`<ellipse cx="103" cy="122" rx="11" ry="12.5" fill="#fff" ${s(3.5)}/><circle cx="103" cy="124" r="3.4" fill="${O}"/>`
+      +`<ellipse cx="139" cy="122" rx="11" ry="12.5" fill="#fff" ${s(3.5)}/><circle cx="138" cy="124" r="3.4" fill="${O}"/>`
+      +L('M92 104 Q100 100 110 106',HAIR,3.5)+L('M150 104 Q142 100 132 106',HAIR,3.5)
+      +nose+L('M104 144 q4 -5 8 0 t8 0 t8 0 t8 0',O,3.5)+blush(.6)
+      +`<g transform="rotate(-14 120 92)">`+P('M38 104 L120 50 L202 104 Q120 122 38 104 Z','#22383a',4)+L('M58 102 Q120 116 182 102',Y,3)
+      +`<circle cx="120" cy="80" r="11" fill="${Y}" ${s(3)}/>`+L('M114 80 L126 80 M120 74 L120 86',O,2.5)+`</g>`
+      +L('M72 118 Q76 150 102 164',O,2.5)
+      +drop(174,96,1)+drop(186,122,.8)+drop(58,128,.8)+L('M190 80 L200 72 M196 92 L208 88',C,3)),
+
+    // the dojo dunce: dunce cap askew, crossed eyes, goofy grin with tongue out, a broom, dizzy stars
+    'Dojo Dunce':id=>frame(id,CS,'#183533','',
+      '<g transform="translate(-12 18)">'+P('M176 252 L190 110 L199 111 L186 252 Z',WOOD,3)+P('M184 108 L206 110 L236 34 L229 34 L222 27 L215 36 L208 26 L201 35 L194 28 L187 34 L180 27 L173 36 L166 26 L166 36 Z','#e2bd62',3.5)+L('M189.0 106 L170.0 40 M192.5 106 L182.0 46 M196.0 106 L194.0 40 M199.5 106 L206.0 46 M203.0 106 L218.0 40 M206.5 106 L230.0 46','#b9801c',2)+P('M182 100 L209 103 L207 114 L181 111 Z','#6e4620',3)+L('M183 106 L207 109',Y,2.5)+'</g>'
+      +ears(122)+neck+body('#5b6f6b','#33423f','#4a5c59')+P('M48 222 L70 216 L72 236 L50 240 Z','#8fa7a2',2.5)+L('M52 226 L68 222 M54 232 L68 229',O,1.5)
+      +head(45)
+      +`<g transform="rotate(12 120 70)">`+P('M78 84 L116 -8 L160 84 Q119 96 78 84 Z',C,4)+L('M90 60 L144 60',Y,7)+L('M100 34 L132 34',Y,6)
+      +`<text x="119" y="80" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="22" fill="${O}">D</text></g>`
+      +`<ellipse cx="103" cy="120" rx="10" ry="11" fill="#fff" ${s(3.5)}/><circle cx="109" cy="122" r="5" fill="${O}"/>`
+      +`<ellipse cx="137" cy="120" rx="10" ry="11" fill="#fff" ${s(3.5)}/><circle cx="131" cy="118" r="5" fill="${O}"/>`
+      +L('M92 102 Q100 96 110 101',HAIR,3.5)+L('M130 99 Q140 94 149 100',HAIR,3.5)+nose
+      +P('M98 136 Q120 160 144 134 Q122 144 98 136 Z','#fff',3.5)+P('M112 146 Q118 162 128 148 Q121 150 112 146 Z','#ef7d74',3)+L('M116 139 L116 144',CS,1.5)
+      +blush(.55)+sparkle(52,58,8,Y)+sparkle(38,96,6,C)+sparkle(70,36,5,Y)+L('M44 78 q10 -10 20 0',C,2.5))
+  };
+  return {svg:(rank,id='0')=>ART[rank]?ART[rank](id):'',ranks:Object.keys(ART)};
+})();
+
 function results(){
   clearFx();screen='results';clearInterval(timer);scene.tense=0;
   const c=crowd(TK,today),qs=qsFor(today),t=total(st,c.pct);
-  const minority=st.a.filter((v,i)=>v!=null&&(v===1?c.pct[i]:100-c.pct[i])<50).length;
-  const type=minority<=1?'Herd member':minority<=3?'Free thinker':'Lone wolf';
+  const rk=rankOf(t);
   let rank='';
   if(c.real){const others=c.rows.map(r=>total(r,c.pct));const below=others.filter(x=>x<t).length;rank=`Better than ${Math.round(100*below/others.length)}% of today’s ${c.n} players so far.`}
   const tiles=c.pct.map((a,i)=>tile(st.g[i],a));
   const ans=st.a.filter(v=>v!=null);setSplit(ans.length?ans.filter(v=>v===1).length/ans.length:.5);
   app.innerHTML=`<h2>Day ${dayNo(today)} results</h2>
-    <div class="score"><span class="big" id="sc">0</span><span class="of">/ 700</span></div>
-    <div class="rank" id="rk">${rankOf(t)}</div>
-    <span class="badge">${type}: in the minority on ${minority} of ${N}</span>
+    <div class="rankrow"><div class="rankart" aria-hidden="true">${RANK_ART.svg(rk,'r')}</div>
+      <div><div class="score"><span class="big" id="sc">0</span><span class="of">/ 700</span></div>
+      <div class="rank" id="rk">${rk}</div></div></div>
     <div class="grid" aria-label="Score grid">${tiles.map((x,i)=>`<span style="animation-delay:${.6+i*.12}s">${x}</span>`).join('')}</div>
     ${rank?`<p>${rank}</p>`:''}
     <div class="row"><button class="go" id="cp">Copy result</button><button class="ghost" id="hm">Home</button><span class="small soft" id="cpm"></span></div>
@@ -1507,7 +1633,7 @@ function results(){
   if(t>=500)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
   $('hm').onclick=home;
   $('cp').onclick=async()=>{
-    const txt=`CENSEI · Day ${dayNo(today)} · ${rankOf(t)}\n${t}/700 · ${type}\n${tiles.join('')}\nIn the minority on ${minority} of ${N}`;
+    const txt=`CENSEI · Day ${dayNo(today)} · ${rk}\n${t}/700\n${tiles.join('')}`;
     try{await navigator.clipboard.writeText(txt);$('cpm').textContent='Copied.'}catch(e){$('cpm').textContent=txt}
   };
 }
