@@ -1518,6 +1518,12 @@ const RANK_ART=(()=>{
   const sparkle=(x,y,k,col=Y)=>`<path d="M${x} ${y-k} L${x+k*.28} ${y-k*.28} L${x+k} ${y} L${x+k*.28} ${y+k*.28} L${x} ${y+k} L${x-k*.28} ${y+k*.28} L${x-k} ${y} L${x-k*.28} ${y-k*.28} Z" fill="${col}" ${s(2.5)}/>`;
   const drop=(x,y,k=1)=>`<path d="M${x} ${y} C${x+6*k} ${y+9*k} ${x+7*k} ${y+15*k} ${x} ${y+17*k} C${x-7*k} ${y+15*k} ${x-6*k} ${y+9*k} ${x} ${y} Z" fill="#bfe8f2" ${s(2.5)}/>`;
 
+  // a sword worn across the back: only the hilt and a little blade show above the left shoulder
+  const hilt=(blade,bladeSh,guard,grip,wrap,pommel)=>`<g transform="translate(64 160) rotate(-26)">`
+    +P('M-6 0 L-6 70 L6 70 L6 0 Z',blade,3.2)+P('M0 2 L5 2 L5 68 L0 68 Z',bladeSh)
+    +P('M-24 -6 L24 -6 Q29 0 24 6 L-24 6 Q-29 0 -24 -6 Z',guard,3)
+    +P('M-5 -6 L5 -6 L5 -44 L-5 -44 Z',grip,3)+L('M-5 -12 L5 -18 M-5 -22 L5 -28 M-5 -32 L5 -38',wrap,1.8)
+    +`<circle cx="0" cy="-50" r="7" fill="${pommel}" ${s(3)}/>`+'</g>';
   const ART={
     // the old master: long white brows and beard, eyes closed in calm, a sheathed sword and a golden halo
     'Sensei':id=>frame(id,Y,'#2c6a63',raysOf(Y,16,.22)+`<circle cx="120" cy="104" r="70" fill="${Y}" opacity=".16"/>`,
@@ -1554,7 +1560,7 @@ const RANK_ART=(()=>{
     // the swordsman: spiky hair, gold headband streaming, a cocky grin and a hilt over his shoulder
     'Swordsman':id=>frame(id,C,'#1f514d','',
       P('M164 100 C186 92 204 98 224 84 C218 102 200 110 180 110 Z',Y,3)+P('M164 108 C182 112 196 124 214 124 C204 136 184 130 168 118 Z',YD,3)
-      +ears(118)+neck+body(C,'#174744',CS)+`<g transform="rotate(-7 62 170)">`+P('M55 150 L55 56 L62 36 L69 56 L69 150 Z',STEEL,3.5)+P('M62 40 L68 57 L68 148 L62 148 Z','#b8c8cb')+L('M62 46 L62 146',CS,1.6)+L('M58 66 L58 100',`#ffffff`,2.5)+P('M36 147 L88 147 Q93 153 88 159 L36 159 Q31 153 36 147 Z',Y,3)+`<circle cx="62" cy="153" r="4" fill="${O}"/>`+P('M57 159 L67 159 L67 192 L57 192 Z','#14302f',3)+L('M57 164 L67 170 M57 174 L67 180 M57 184 L67 190',Y,1.8)+`<circle cx="62" cy="198" r="7.5" fill="${Y}" ${s(3)}/>`+P('M48 166 Q47 160 54 160 L72 160 Q78 160 77 167 L77 182 Q77 188 70 188 L54 188 Q48 188 48 182 Z',SK,3.2)+L('M50 170 L60 170 M50 177 L60 177',SKS,2)+'</g>'+sparkle(66,40,7,'#ffffff')+head(46)
+      +hilt(STEEL,'#b8c8cb',Y,'#14302f',Y,Y)+ears(118)+neck+body(C,'#174744',CS)+head(46)
       +P('M72 112 L66 74 L86 86 L86 54 L104 74 L118 40 L130 70 L148 50 L150 82 L170 70 L168 112 C152 92 138 88 120 88 C102 88 88 92 72 112 Z',HAIR)
       +P('M76 94 C100 84 140 84 164 94 L164 108 C140 98 100 98 76 108 Z',Y,3.5)
       +`<path d="M91 120 Q103 109 116 117 Q104 127 91 120 Z" fill="#fff" ${s(3.5)}/><path d="M149 120 Q137 109 124 117 Q136 127 149 120 Z" fill="#fff" ${s(3.5)}/>`
@@ -1567,7 +1573,7 @@ const RANK_ART=(()=>{
     // the apprentice: young and eager, topknot, sweat on the brow, a wooden practice sword on the shoulder
     'Apprentice':id=>frame(id,C,'#1b4744','',
       ''
-      +ears(120)+`<path d="M102 144 L101 184 L139 184 L138 144 Z" fill="${SKS}" ${s()}/>`+body(C,HAIR,CS)+`<g transform="rotate(-7 62 170)">`+P('M55 150 L55 62 L62 44 L69 62 L69 150 Z','#e0ae68',3.5)+L('M62 52 L62 146',`#b07a3c`,2)+P('M40 148 L84 148 Q88 153 84 158 L40 158 Q36 153 40 148 Z','#8a5a2b',3)+P('M57 158 L67 158 L67 192 L57 192 Z','#3a2614',3)+`<circle cx="62" cy="197" r="7" fill="#8a5a2b" ${s(3)}/>`+P('M48 166 Q47 160 54 160 L72 160 Q78 160 77 167 L77 182 Q77 188 70 188 L54 188 Q48 188 48 182 Z',SK,3.2)+L('M50 170 L60 170 M50 177 L60 177',SKS,2)+'</g>'
+      +hilt('#e0ae68','#c4904c','#8a5a2b','#3a2614','#c79457','#8a5a2b')+ears(120)+`<path d="M102 144 L101 184 L139 184 L138 144 Z" fill="${SKS}" ${s()}/>`+body(C,HAIR,CS)
       +P('M78 108 C78 78 96 62 120 62 C144 62 162 78 162 108 L160 130 C157 148 142 160 120 162 C98 160 83 148 80 130 Z',SK)
       +P('M76 108 C72 76 92 56 120 56 C148 56 168 76 164 108 L160 108 L158 92 L82 92 L80 108 Z',HAIR)
       +P('M90 60 L96 50 L102 58 L110 48 L116 57 L124 47 L130 57 L138 49 L142 59 L150 54 L150 64 L90 66 Z',HAIR,3)
