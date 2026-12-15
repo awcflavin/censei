@@ -110,6 +110,8 @@ button:disabled{opacity:.35;cursor:default}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:none}}
 .verdict{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0}
 .verdict span:last-child{flex:1 1 220px}
+.rank{font:clamp(34px,7vw,52px)/1 Anton,Impact,sans-serif;color:var(--yes);letter-spacing:.02em;margin:6px 0 12px;opacity:0;animation:rk .5s 1.25s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes rk{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
 .hn{display:block;font:clamp(26px,5vw,34px)/1.05 Anton,Impact,sans-serif;color:var(--yes);letter-spacing:.02em;margin-bottom:4px}
 /* results */
 .score{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -191,6 +193,9 @@ const pts=(g,a)=>g==null?0:Math.max(0,Math.round(100-2.5*Math.abs(g-a)));
 const CUTS=[[0,'Flawless Cut','⚔️'],[3,'Clean Slice','🎯'],[10,'Sharp Slash','⚡'],[20,'Glancing Blow','💫'],[30,'Wild Swing','🌀'],[100,'Whiff','🍃']];
 const cutOf=(g,a)=>{if(g==null)return [null,'Still Sheathed','💤'];const d=Math.abs(g-a);return CUTS.find(c=>d<=c[0])};
 const tile=(g,a)=>cutOf(g,a)[2],hitName=(g,a)=>cutOf(g,a)[1];
+// the day's rank: what level of swordsman your total makes you
+const RANKS=[[650,'Sensei'],[550,'Samurai'],[450,'Swordsman'],[350,'Apprentice'],[250,'Rookie'],[0,'Dojo Dunce']];
+const rankOf=t=>RANKS.find(r=>t>=r[0])[1];
 
 $('dayno').textContent='Day '+dayNo(today);
 $('date').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -585,7 +590,7 @@ function home(){
   let yc='';
   if(y&&y.done){
     const c=crowd(YK,yest),t=total(y,c.pct);
-    yc=`<div class="card"><h2>Yesterday’s final: ${t}/700</h2>
+    yc=`<div class="card"><h2>Yesterday’s final: ${t}/700 · ${rankOf(t)}</h2>
       <div class="grid">${c.pct.map((a,i)=>tile(y.g[i],a)).join('')}</div>
       <p class="small soft" style="margin:0">${c.real?'Scored against all '+c.n+' players.':'Scored against the sample crowd: fewer than '+MIN+' people played.'}</p></div>`;
   }
@@ -1489,6 +1494,7 @@ function results(){
   const ans=st.a.filter(v=>v!=null);setSplit(ans.length?ans.filter(v=>v===1).length/ans.length:.5);
   app.innerHTML=`<h2>Day ${dayNo(today)} results</h2>
     <div class="score"><span class="big" id="sc">0</span><span class="of">/ 700</span></div>
+    <div class="rank" id="rk">${rankOf(t)}</div>
     <span class="badge">${type}: in the minority on ${minority} of ${N}</span>
     <div class="grid" aria-label="Score grid">${tiles.map((x,i)=>`<span style="animation-delay:${.6+i*.12}s">${x}</span>`).join('')}</div>
     ${rank?`<p>${rank}</p>`:''}
@@ -1501,7 +1507,7 @@ function results(){
   if(t>=500)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
   $('hm').onclick=home;
   $('cp').onclick=async()=>{
-    const txt=`CENSEI · Day ${dayNo(today)}\n${t}/700 · ${type}\n${tiles.join('')}\nIn the minority on ${minority} of ${N}`;
+    const txt=`CENSEI · Day ${dayNo(today)} · ${rankOf(t)}\n${t}/700 · ${type}\n${tiles.join('')}\nIn the minority on ${minority} of ${N}`;
     try{await navigator.clipboard.writeText(txt);$('cpm').textContent='Copied.'}catch(e){$('cpm').textContent=txt}
   };
 }
