@@ -110,6 +110,7 @@ button:disabled{opacity:.35;cursor:default}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:none}}
 .verdict{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0}
 .verdict span:last-child{flex:1 1 220px}
+.hn{display:block;font:clamp(26px,5vw,34px)/1.05 Anton,Impact,sans-serif;color:var(--yes);letter-spacing:.02em;margin-bottom:4px}
 /* results */
 .score{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .score .big{font:clamp(84px,18vw,140px)/.85 Anton,Impact,sans-serif;color:var(--yes)}
@@ -186,7 +187,10 @@ const qsFor=d=>{const set=((dayNo(d)-1)%10+10)%10;return Q.slice(set*N,set*N+N)}
 const TK=keyOf(today),YK=keyOf(yest);
 const store={get(k){try{return JSON.parse(localStorage.getItem('split:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('split:'+k,JSON.stringify(v))}catch(e){}}};
 const pts=(g,a)=>g==null?0:Math.max(0,Math.round(100-2.5*Math.abs(g-a)));
-const tile=(g,a)=>{if(g==null)return '⬜';const d=Math.abs(g-a);return d<=3?'🎯':d<=10?'🟩':d<=20?'🟨':'🟥'};
+// each question's result: a name and a tile for the share grid, by how far the guess was off
+const CUTS=[[0,'Flawless Cut','⚔️'],[3,'Clean Slice','🎯'],[10,'Sharp Slash','⚡'],[20,'Glancing Blow','💫'],[30,'Wild Swing','🌀'],[100,'Whiff','🍃']];
+const cutOf=(g,a)=>{if(g==null)return [null,'Still Sheathed','💤'];const d=Math.abs(g-a);return CUTS.find(c=>d<=c[0])};
+const tile=(g,a)=>cutOf(g,a)[2],hitName=(g,a)=>cutOf(g,a)[1];
 
 $('dayno').textContent='Day '+dayNo(today);
 $('date').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -653,7 +657,7 @@ function reveal(timeout){
     <p class="q">${esc(q[0])}</p>
     <div class="cut" id="cw">${bar(a,{mark:g,id:'rb',cover:!RM,md:'0s'})}<div class="slash" id="sl" style="left:${a}%"></div></div>
     <div class="${RM?'':'wait'}" id="vd">
-    <div class="verdict"><span class="pts" id="pt">+0</span><span>${g==null?(timeout?'Time ran out.':'No answer.'):off===0?'Exactly right.':'You guessed '+g+'%, off by '+off+'.'}${side!==''?' You’re with the '+side+'% who said '+(st.a[cur]===1?'yes':'no')+'.':''}</span></div>
+    <div class="verdict"><span class="pts" id="pt">+0</span><span><b class="hn">${tile(g,a)} ${hitName(g,a)}</b>${g==null?(timeout?'Time ran out.':'No answer.'):off===0?'Exactly right.':'You guessed '+g+'%, off by '+off+'.'}${side!==''?' You’re with the '+side+'% who said '+(st.a[cur]===1?'yes':'no')+'.':''}</span></div>
     <p class="small soft">${c.real?'So far: '+c.n+' players today. Scores are final at midnight.':'Sample crowd: real numbers appear once '+MIN+' people have played today.'}</p>
     <div class="row"><button id="nx">${cur<N-1?'Next question':'See my results'}</button></div></div>`;
   const score=()=>{const el=$('pt');if(!el)return;$('vd').classList.remove('wait');el.classList.add('pop');countUp(el,0,p,500,'','+');
@@ -1490,9 +1494,9 @@ function results(){
     ${rank?`<p>${rank}</p>`:''}
     <div class="row"><button class="go" id="cp">Copy result</button><button class="ghost" id="hm">Home</button><span class="small soft" id="cpm"></span></div>
     <p class="note small">${c.real?'Live numbers from '+c.n+' players. Your score can still change until midnight; check back tomorrow for the final.':'These numbers come from a sample crowd. Real percentages appear once '+MIN+' people have played today.'}${saveNote?' '+esc(saveNote):''}</p>
-    <div class="list">${qs.map((q,i)=>{const a=c.pct[i],g=st.g[i];return `<div class="item"><span class="t">${esc(q[0])}</span><span class="p">+${pts(g,a)}</span>
+    <div class="list">${qs.map((q,i)=>{const a=c.pct[i],g=st.g[i];return `<div class="item"><span class="t">${esc(q[0])}</span><span class="p">${tile(g,a)} +${pts(g,a)}</span>
       <div class="mini"><div class="y" style="width:${a}%"></div>${g!=null?`<div class="mk" style="left:${g}%"></div>`:''}</div>
-      <span class="d">${a}% said yes · ${g==null?'no guess':'you guessed '+g+'%'}${st.a[i]!=null?' · you said '+(st.a[i]?'yes':'no'):''}</span></div>`}).join('')}</div>`;
+      <span class="d">${hitName(g,a)} · ${a}% said yes · ${g==null?'no guess':'you guessed '+g+'%'}${st.a[i]!=null?' · you said '+(st.a[i]?'yes':'no'):''}</span></div>`}).join('')}</div>`;
   countUp($('sc'),0,t,1200);
   if(t>=500)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
   $('hm').onclick=home;
