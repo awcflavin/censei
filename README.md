@@ -17,12 +17,16 @@ Adding `?fx=anime`, `?fx=ink`, `?fx=3d` or `?fx=clip` to the address picks a sty
 
 ## Running it
 
-Everything is in `index.html`. Serve the folder with any static server, for example:
+The whole game is in `public/index.html`. Serve that folder with any static server, for example:
 
 ```
-python -m http.server 5179
+python -m http.server 5179 --directory public
 ```
 
 Then open http://localhost:5179. three.js r128 and the Google Fonts load from CDNs. If WebGL or three.js is unavailable, the game falls back to a 2D samurai.
 
 The crowd percentages and the shared results come from the Claude artifact storage it was built for. When that isn't available, the game uses built-in sample splits.
+
+## Deploying
+
+The site is hosted on Cloudflare Workers as static assets (see `wrangler.jsonc`). Pushing to `main` deploys it via Cloudflare's GitHub integration, or deploy by hand with `npx wrangler deploy`.
