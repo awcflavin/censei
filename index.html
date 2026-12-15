@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Split</title>
-<meta name="claude:search" content="The Split is a daily yes-or-no guessing game. Each day everyone gets the same seven questions; you answer each one, then drag a gold and white bar to guess what percentage of players said yes, and score up to 100 points for each guess. It is set in a night-time arena: on every reveal a samurai sprints in, draws his katana and brings it down through the bar exactly at the true split, shown either as a 3D armoured samurai, as an ink-brush silhouette against a red sun, or as a video clip the player uploads, and an animated crowd splits into two colours, with a countdown ring, confetti and a shareable emoji score grid, like Wordle-style daily games and crowd-polling party games.">
+<title>Censei</title>
+<meta name="claude:search" content="Censei is a daily yes-or-no guessing game: the name blends census and sensei. Each day everyone gets the same seven questions; you answer each one, then drag a gold and white bar to guess what percentage of players said yes, and score up to 100 points for each guess. It is set in a night-time arena in teal and gold: on every reveal a full-screen anime cut-in shows a swordsman leaping out, hanging in the air in front of the moon and cutting, and the screen splits apart exactly at the true percentage. Other reveal styles are a 3D armoured samurai, an ink-brush silhouette against a yellow sun, or a video clip the player uploads. An animated crowd splits into two colours, with a countdown ring, confetti and a shareable emoji score grid, like Wordle-style daily games and crowd-polling party games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rubik+Mono+One&family=Yuji+Syuku&display=swap" rel="stylesheet">
@@ -153,7 +153,7 @@ footer{padding-block:0 24px;font-size:14px;color:var(--soft)}
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="fx" aria-hidden="true"></div>
 <header class="band"><div class="in">
-  <div class="logo"><span>THE</span><span class="s">SPLIT</span></div>
+  <div class="logo"><span class="s">CENSEI</span></div>
   <div class="meta"><div id="dayno">Day 1</div><div id="date" class="small"></div></div>
 </div></header>
 <main class="band"><div class="in"><div class="panel" id="app" aria-live="polite"></div></div></main>
@@ -585,7 +585,7 @@ function home(){
       <div class="grid">${c.pct.map((a,i)=>tile(y.g[i],a)).join('')}</div>
       <p class="small soft" style="margin:0">${c.real?'Scored against all '+c.n+' players.':'Scored against the sample crowd: fewer than '+MIN+' people played.'}</p></div>`;
   }
-  app.innerHTML=`<div class="big-logo"><small>THE DAILY</small><span class="s">SPLIT</span></div>
+  app.innerHTML=`<div class="big-logo"><small>THE DAILY</small><span class="s">CENSEI</span></div>
     <div class="chip" id="pc" hidden><i></i><span id="pcn"></span></div>
     <p>Seven yes-or-no questions, the same for everyone today. Answer each one, then guess how the crowd split.</p>
     <p class="demo-q" id="dq"></p>
@@ -1495,7 +1495,7 @@ function results(){
   if(t>=500)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
   $('hm').onclick=home;
   $('cp').onclick=async()=>{
-    const txt=`THE SPLIT · Day ${dayNo(today)}\n${t}/700 · ${type}\n${tiles.join('')}\nIn the minority on ${minority} of ${N}`;
+    const txt=`CENSEI · Day ${dayNo(today)}\n${t}/700 · ${type}\n${tiles.join('')}\nIn the minority on ${minority} of ${N}`;
     try{await navigator.clipboard.writeText(txt);$('cpm').textContent='Copied.'}catch(e){$('cpm').textContent=txt}
   };
 }
