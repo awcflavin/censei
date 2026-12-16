@@ -41,6 +41,9 @@ button:disabled{opacity:.35;cursor:default}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 #go,#see{font-size:25px;min-height:66px;min-width:min(260px,100%)}
 #go:not(.long){font-size:34px;padding-block:14px}
+.lockrow{flex-direction:column;gap:14px;margin-top:20px}
+#lock{background:var(--ink);border-color:var(--ink);box-shadow:0 6px 0 #93aaa5;font-size:28px;min-height:66px;min-width:min(260px,100%);padding-block:14px}
+#lock:active{box-shadow:0 2px 0 #93aaa5}
 @media(max-width:600px){#go.long,#see{font-size:18px;padding-inline:18px}}
 /* hero */
 .big-logo{font:clamp(44px,11vw,92px)/.9 'Rubik Mono One',Impact,sans-serif;margin:4px 0 14px;letter-spacing:-1px}
@@ -581,8 +584,8 @@ function confetti(n=120){
     // quiet corners
     q=g.createRadialGradient(w/2,h*.5,Math.min(w,h)*.35,w/2,h*.5,Math.hypot(w,h)*.56);q.addColorStop(0,'rgba(2,7,7,0)');q.addColorStop(1,'rgba(2,7,7,.62)');g.fillStyle=q;g.fillRect(0,0,w,h);
     D.room=c;
-    D.cat=wide?{x:w-sx*.55,y:fy+(h-fy)*.3,k:1.55}:{x:w*.83,y:h*(w<600?.84:.8)+scene.dy,k:w<600?1.05:1.4};
-    D.lamp=wide?{x:sx*.45,y:fy+(h-fy)*.24,s:1}:{x:w*.13,y:h*(w<600?.85:.81)+scene.dy,s:w<600?.62:.9};
+    D.cat=wide?{x:w-sx*.55,y:fy+(h-fy)*.3,k:1.55}:{x:w*.83,y:h*(w<600?.9:.8)+scene.dy,k:w<600?1.05:1.4};
+    D.lamp=wide?{x:sx*.45,y:fy+(h-fy)*.24,s:1}:{x:w*.13,y:h*(w<600?.905:.81)+scene.dy,s:w<600?.62:.9};
     // a pair of paper doors, each drawn once: two leaves of lattice in a dark frame
     const hw=Math.ceil(w/2);[c,g]=layer(hw,h);q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#46341d');q.addColorStop(.6,'#634522');q.addColorStop(1,'#442d16');g.fillStyle=q;g.fillRect(0,0,hw,h);
     const lv=wide?2:1,lw=hw/lv;g.strokeStyle='#1f140a';g.lineWidth=3.5;const cols=wide?4:3,rows=Math.round(h/(lw/cols)/1.25);
@@ -1000,7 +1003,7 @@ function ask(){
     <p class="q">${esc(q[0])}</p>
     <div class="yn"><button class="by" id="by">YES</button><button class="bn" id="bn">NO</button></div>
     <div id="gw" class="dim"><p class="ask">Now guess: what percentage of players said yes?</p>${bar(50,{live:true,input:true,id:'gb'})}</div>
-    <div class="row" style="margin-top:20px"><button id="lock" disabled>Lock in</button><span class="small soft" id="hint">Pick yes or no first.</span></div>`;
+    <div class="row lockrow"><button class="go" id="lock" disabled>Lock in</button><span class="small soft" id="hint">Pick yes or no first.</span></div>`;
   const sel=v=>{pick=v;$('by').className='by '+(v===1?'on':'off');$('bn').className='bn '+(v===0?'on':'off');$('gw').classList.remove('dim');$('lock').disabled=false;$('hint').textContent='Drag the bar, then lock in.'};
   $('by').onclick=()=>sel(1);$('bn').onclick=()=>sel(0);
   const gs=$('gs'),gb=$('gb');
