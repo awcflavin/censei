@@ -370,7 +370,7 @@ function confetti(n=120){
     T.sam={X:-(sb.xo+6),Y:ridge+.3,Z:Math.min(Math.max(sp.Zs,sb.z0+.8),sb.z1-.8)};
     // a cat on the right: on a ridge if it is big enough there, else on a street-side eave
     const cx2=port?w*.84:w-Math.max(w*.06,(w/2-340)/2)*.95;
-    const co=Math.min((cx2-vpx)/(w<600?1.25:.85),w/2-(port?30:60));   // a little nearer the viewer, but never off the edge
+    const co=Math.min((cx2-vpx)/(w<600?1.25:.93),w/2-(port?30:60));   // a little nearer the viewer, but never off the edge
     let cat={row:0,X:SW+6,Z:Math.max(9,f*(SW+6)/co),ridge:1};
     if(port)cat={row:0,X:SW-.35,Z:Math.max(6,f*(SW-.35)/co),ridge:0};
     const cb=T.bld.find(b=>b.s>0&&b.row===0&&b.z0<cat.Z-.6&&b.z1>cat.Z+.6)||T.bld.find(b=>b.s>0&&b.row===0&&b.z1>cat.Z);
