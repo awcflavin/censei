@@ -1,32 +1,40 @@
 # Censei
 
-**[censei.io](https://censei.io)**: census + sensei. A daily yes-or-no guessing game. Everyone gets the same six questions each day. You answer each one, then drag the bar to guess what share of players said yes, and score up to 100 points per guess. At the end you get a shareable emoji score grid.
+**[censei.io](https://censei.io)**: census + sensei. A daily yes-or-no guessing game.
 
-After each guess, a samurai reveals the true split by cutting through it exactly at that point.
+Everyone gets the same six questions each day. Answer each one within 15 seconds, then drag the bar to guess what share of players said yes. A samurai leaps up and cuts the screen apart exactly at the true split.
 
-## Reveal styles
+## Scoring
 
-Tap **✦ Reveal** in the bottom-right corner to choose one:
+Each guess earns a fixed score, for a top total of 600:
 
-- **Anime cut-in** (default): a full-screen, hand-drawn swordsman leaps out through speed lines, hangs in the air in front of the moon, then strikes. After a smear frame and an inverted impact frame, the whole screen splits apart along the cut, exactly at the true split.
-- **3D samurai**: an armoured samurai in black lacquer and gold lacing, built in three.js, sprints in, leaps, draws and brings the katana down through the bar at the split.
-- **Ink cut-in**: the same motion drawn as a teal ink silhouette against a yellow sun on pale paper, with brush-stroke slashes and ink splatter.
-- **Video clip**: upload any short slash video, mark the frame and the spot where the blade hits, and the game places and times the clip so the cut lands on the split. It can remove plain or green backgrounds. The clip is stored in your browser only.
+| Result | Off by | Points |
+|---|---|---|
+| ⚔️ Flawless Cut | 0 | 100 |
+| 🎯 Clean Slice | 1–3 | 90 |
+| ⚡ Sharp Slash | 4–10 | 75 |
+| 💫 Glancing Blow | 11–20 | 50 |
+| 🌀 Wild Swing | 21–30 | 25 |
+| 🍃 Whiff | 31+ | 0 |
+| 💤 Still Sheathed | no guess | 0 |
 
-Adding `?fx=anime`, `?fx=ink`, `?fx=3d` or `?fx=clip` to the address picks a style for that page.
+The total sets the day's rank: Sensei (525+), Samurai (450+), Swordsman (375+), Apprentice (300+), Rookie (200+) or Dojo Dunce.
 
 ## Running it
 
-The whole game is in `public/index.html`. Serve that folder with any static server, for example:
+The whole game is in `public/index.html`, with no build step. Serve the folder with any static server, then open http://localhost:5179:
 
 ```
 python -m http.server 5179 --directory public
 ```
 
-Then open http://localhost:5179. three.js r128 and the Google Fonts load from CDNs. If WebGL or three.js is unavailable, the game falls back to a 2D samurai.
+## Good to know
 
-The crowd percentages and the shared results come from the Claude artifact storage it was built for. When that isn't available, the game uses built-in sample splits.
+- **Crowd percentages are samples.** The site has no database yet, so the splits are made up.
+- **There are 10 days of questions**, which then repeat.
+- **Games are saved in the player's browser**, so each day can be played once per browser.
+- **Other reveals are switched off.** A 3D samurai, an ink version and a video clip option are still in the code. Set `REVEAL_PICKER` to `true` to bring back the button that switches between them.
 
 ## Deploying
 
-The site is hosted on Cloudflare Workers as static assets (see `wrangler.jsonc`). Pushing to `main` deploys it via Cloudflare's GitHub integration, or deploy by hand with `npx wrangler deploy`.
+Pushing to `main` deploys to Cloudflare Workers (see `wrangler.jsonc`).
