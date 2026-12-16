@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Censei</title>
-<meta name="claude:search" content="Censei is a daily yes-or-no guessing game: the name blends census and sensei. Each day everyone gets the same seven questions; you answer each one, then drag a gold and white bar to guess what percentage of players said yes, and score up to 100 points for each guess. It is set in a night-time arena in teal and gold: on every reveal a full-screen anime cut-in shows a swordsman leaping out, hanging in the air in front of the moon and cutting, and the screen splits apart exactly at the true percentage. Other reveal styles are a 3D armoured samurai, an ink-brush silhouette against a yellow sun, or a video clip the player uploads. An animated crowd splits into two colours, with a countdown ring, confetti and a shareable emoji score grid, like Wordle-style daily games and crowd-polling party games.">
+<meta name="claude:search" content="Censei is a daily yes-or-no guessing game: the name blends census and sensei. Each day everyone gets the same six questions; you answer each one, then drag a gold and white bar to guess what percentage of players said yes, and score up to 100 points for each guess. It is set in a night-time arena in teal and gold: on every reveal a full-screen anime cut-in shows a swordsman leaping out, hanging in the air in front of the moon and cutting, and the screen splits apart exactly at the true percentage. Other reveal styles are a 3D armoured samurai, an ink-brush silhouette against a yellow sun, or a video clip the player uploads. An animated crowd splits into two colours, with a countdown ring, confetti and a shareable emoji score grid, like Wordle-style daily games and crowd-polling party games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rubik+Mono+One&family=Yuji+Syuku&display=swap" rel="stylesheet">
@@ -221,7 +221,7 @@ const Q=[
 ['Do you keep dozens of tabs open “for later”?',62],['Have you ever unfollowed someone over one post?',51],['Would you survive a zombie apocalypse?',44],['Do you put your phone face-down at dinner?',54],['Do you clap when the plane lands?',15],['Have you ever gone to a concert alone?',37],['Is cereal a soup?',11],
 ['Do you skip the intro on every show?',74],['Have you ever had a crush on a teacher?',40],['Are you funnier than your friends?',33],['Would you eat the same meal every day for a year for $50,000?',63],['Do you set more than one alarm?',67],['Have you ever left a group chat on purpose?',58],['Can you cook a meal without a recipe?',70]
 ];
-const N=7,SECS=15,MIN=5,START=new Date(2026,11,15),RING=132;
+const N=6,ROW=7,SECS=15,MIN=5,START=new Date(2026,11,15),RING=132;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -232,7 +232,7 @@ const today=new Date();today.setHours(0,0,0,0);
 const yest=new Date(today);yest.setDate(yest.getDate()-1);
 // only picks which set of questions a date gets; never shown
 const dayNo=d=>Math.round((d-START)/864e5)+1;
-const qsFor=d=>{const set=((dayNo(d)-1)%10+10)%10;return Q.slice(set*N,set*N+N)};
+const qsFor=d=>{const set=((dayNo(d)-1)%10+10)%10;return Q.slice(set*ROW,set*ROW+N)}   // each line of Q is one day; its seventh question is a spare;
 const TK=keyOf(today),YK=keyOf(yest);
 const store={get(k){try{return JSON.parse(localStorage.getItem('split:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('split:'+k,JSON.stringify(v))}catch(e){}}};
 const pts=(g,a)=>g==null?0:Math.max(0,Math.round(100-2.5*Math.abs(g-a)));
@@ -241,12 +241,14 @@ const CUTS=[[0,'Flawless Cut','⚔️'],[3,'Clean Slice','🎯'],[10,'Sharp Slas
 const cutOf=(g,a)=>{if(g==null)return [null,'Still Sheathed','💤'];const d=Math.abs(g-a);return CUTS.find(c=>d<=c[0])};
 const tile=(g,a)=>cutOf(g,a)[2],hitName=(g,a)=>cutOf(g,a)[1];
 // the day's rank: what level of swordsman your total makes you
-const RANKS=[[650,'Sensei'],[550,'Samurai'],[450,'Swordsman'],[350,'Apprentice'],[250,'Rookie'],[0,'Dojo Dunce']];
+const RANKS=[[560,'Sensei'],[470,'Samurai'],[390,'Swordsman'],[300,'Apprentice'],[210,'Rookie'],[0,'Dojo Dunce']];
 const rankOf=t=>RANKS.find(r=>t>=r[0])[1];
 
 $('date').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 
-let st=store.get(TK)||{a:[],g:[],done:false};
+// a game saved when there were seven questions still counts, on its first six
+const fit=s=>{if(!s||!Array.isArray(s.a)||!Array.isArray(s.g))return null;const t={...s,a:s.a.slice(0,N),g:s.g.slice(0,N),done:s.a.length>=N};if(t.done)delete t.open;return t};
+let st=fit(store.get(TK))||{a:[],g:[],done:false};
 let plays={},db=null,me=null,saveNote='',saving=false,screen='home',cur=0,timer=null,demoT=null,pick=null,guess=50;
 
 /* ---------- backgrounds: rooftops outside, a dojo during the questions ---------- */
@@ -680,7 +682,7 @@ function countUp(el,from,to,ms,suf='',pre=''){
 /* ---------- crowd data ---------- */
 function crowd(key,date){
   const qs=qsFor(date);
-  const rows=Object.values(plays).map(p=>p&&p[key]).filter(r=>r&&Array.isArray(r.a)&&r.a.length===N);
+  const rows=Object.values(plays).map(p=>p&&p[key]).filter(r=>r&&Array.isArray(r.a)&&r.a.length>=N);
   if(rows.length>=MIN){
     const pct=qs.map((_,i)=>{const v=rows.map(r=>r.a[i]).filter(x=>x===0||x===1);return v.length?Math.round(100*v.filter(x=>x===1).length/v.length):50});
     return {real:true,n:rows.length,pct,rows};
@@ -1005,17 +1007,17 @@ function chip(){const c=$('pc');if(!c)return;const n=playedToday();c.hidden=!n;$
 
 function home(){
   screen='home';clearInterval(demoT);scene.tense=0;
-  const y=store.get(YK);
+  const y=fit(store.get(YK));
   let yc='';
   if(y&&y.done){
     const c=crowd(YK,yest),t=total(y,c.pct);
-    yc=`<div class="card"><h2>Yesterday’s final: ${t}/700 · ${rankOf(t)}</h2>
+    yc=`<div class="card"><h2>Yesterday’s final: ${t}/${N*100} · ${rankOf(t)}</h2>
       <div class="grid">${c.pct.map((a,i)=>tile(y.g[i],a)).join('')}</div>
       ${c.real?'<p class="small soft" style="margin:0">Scored against all '+c.n+' players.</p>':''}</div>`;
   }
   app.innerHTML=`<div class="big-logo"><span class="s">CENSEI</span></div>
     <div class="chip" id="pc" hidden><i></i><span id="pcn"></span></div>
-    <p>Seven yes-or-no questions, the same for everyone today. Answer each one, then guess how the crowd split.</p>
+    <p>Six yes-or-no questions, the same for everyone today. Answer each one, then guess how the crowd split.</p>
     <p class="demo-q" id="dq"></p>
     ${bar(50,{id:'dbar'})}
     <div class="steps">
@@ -2052,7 +2054,7 @@ function results(){
   const ans=st.a.filter(v=>v!=null);setSplit(ans.length?ans.filter(v=>v===1).length/ans.length:.5);
   app.innerHTML=`<h2>Today’s results</h2>
     <div class="rankrow"><div class="rankart" aria-hidden="true">${RANK_ART.svg(rk,'r')}</div>
-      <div><div class="score"><span class="big" id="sc">0</span><span class="of">/ 700</span></div>
+      <div><div class="score"><span class="big" id="sc">0</span><span class="of">/ ${N*100}</span></div>
       <div class="rank" id="rk">${rk}</div></div></div>
     <div class="grid" aria-label="Score grid">${tiles.map((x,i)=>`<span style="animation-delay:${.6+i*.12}s">${x}</span>`).join('')}</div>
     ${rank?`<p>${rank}</p>`:''}
@@ -2062,10 +2064,10 @@ function results(){
       <div class="mini"><div class="y" style="width:${a}%"></div>${g!=null?`<div class="mk" style="left:${g}%"></div>`:''}</div>
       <span class="d">${hitName(g,a)} · ${a}% said yes · ${g==null?'no guess':'you guessed '+g+'%'}${st.a[i]!=null?' · you said '+(st.a[i]?'yes':'no'):''}</span></div>`}).join('')}</div>`;
   countUp($('sc'),0,t,1200);
-  if(t>=500)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
+  if(t>=430)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
   $('hm').onclick=home;
   $('cp').onclick=async()=>{
-    const txt=`CENSEI · ${today.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${rk}\n${t}/700\n${tiles.join('')}`;
+    const txt=`CENSEI · ${today.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${rk}\n${t}/${N*100}\n${tiles.join('')}`;
     try{await navigator.clipboard.writeText(txt);$('cpm').textContent='Copied.'}catch(e){$('cpm').textContent=txt}
   };
 }
@@ -2077,7 +2079,7 @@ async function save(){
     const ref=db.doc('plays/'+me),snap=await ref.get();
     const doc=snap.exists?{...snap.data()}:{};
     doc[TK]={a:st.a.map(v=>v==null?-1:v),g:st.g.map(v=>v==null?-1:v)};
-    if(!doc[YK]){const y=store.get(YK);if(y&&y.done)doc[YK]={a:y.a.map(v=>v==null?-1:v),g:y.g.map(v=>v==null?-1:v)}}
+    if(!doc[YK]){const y=fit(store.get(YK));if(y&&y.done)doc[YK]={a:y.a.map(v=>v==null?-1:v),g:y.g.map(v=>v==null?-1:v)}}
     await ref.set(doc);saveNote='';
   }catch(e){saveNote='Your answers weren’t added to the crowd: you can view this page but not save to it.'}
   if(screen==='results')results();
@@ -2095,7 +2097,7 @@ async function connect(){
       const my=m[me]&&m[me][YK];
       if(my&&!(store.get(YK)||{}).done)store.set(YK,{a:my.a,g:my.g,done:true});
       if(st.done&&!mine&&!s.metadata.fromCache&&!saving){saving=true;save()}
-      if(mine&&!st.done&&screen==='home'){st={a:mine.a,g:mine.g,done:true};store.set(TK,st);home()}
+      if(mine&&!st.done&&screen==='home'){st=fit({a:mine.a,g:mine.g});store.set(TK,st);home()}
       else if(screen==='home')chip();
     },()=>{});
   }catch(e){}

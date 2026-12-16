@@ -1,6 +1,6 @@
 # Censei
 
-**[censei.io](https://censei.io)**: census + sensei. A daily yes-or-no guessing game. Everyone gets the same seven questions each day. You answer each one, then drag the bar to guess what share of players said yes, and score up to 100 points per guess. At the end you get a shareable emoji score grid.
+**[censei.io](https://censei.io)**: census + sensei. A daily yes-or-no guessing game. Everyone gets the same six questions each day. You answer each one, then drag the bar to guess what share of players said yes, and score up to 100 points per guess. At the end you get a shareable emoji score grid.
 
 After each guess, a samurai reveals the true split by cutting through it exactly at that point.
 
