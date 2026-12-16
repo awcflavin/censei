@@ -234,7 +234,8 @@ const yest=new Date(today);yest.setDate(yest.getDate()-1);
 const dayNo=d=>Math.round((d-START)/864e5)+1;
 const qsFor=d=>{const set=((dayNo(d)-1)%10+10)%10;return Q.slice(set*ROW,set*ROW+N)}   // each line of Q is one day; its seventh question is a spare;
 const TK=keyOf(today),YK=keyOf(yest);
-const store={get(k){try{return JSON.parse(localStorage.getItem('split:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('split:'+k,JSON.stringify(v))}catch(e){}}};
+// saved games; 'split:' is the label used before the game was called Censei, still read so nobody loses theirs
+const store={get(k){try{return JSON.parse(localStorage.getItem('censei:'+k)||localStorage.getItem('split:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('censei:'+k,JSON.stringify(v))}catch(e){}}};
 // each question's result, by how far the guess was off: [off by at most, name, tile for the share grid, points]
 const CUTS=[[0,'Flawless Cut','⚔️',100],[3,'Clean Slice','🎯',90],[10,'Sharp Slash','⚡',75],[20,'Glancing Blow','💫',50],[30,'Wild Swing','🌀',25],[100,'Whiff','🍃',0]];
 const cutOf=(g,a)=>{if(g==null)return [null,'Still Sheathed','💤',0];const d=Math.abs(g-a);return CUTS.find(c=>d<=c[0])};
@@ -1798,7 +1799,7 @@ const ANIME=(()=>{
 
 const CLIP=(()=>{
   let url=null,cal=null;
-  const db=()=>new Promise((res,rej)=>{const q=indexedDB.open('split-fx',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+  const db=()=>new Promise((res,rej)=>{const q=indexedDB.open('censei-fx',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
   const put=async(k,v)=>{try{const d=await db();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite'),os=tx.objectStore('kv');v==null?os.delete(k):os.put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}};
   const get=async k=>{try{const d=await db();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}};
   const DEF={tc:null,px:.5,py:.4,key:'auto',size:.85};
