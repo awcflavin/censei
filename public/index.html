@@ -116,6 +116,7 @@ button:disabled{opacity:.35;cursor:default}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:none}}
 #vd{text-align:center;text-wrap:balance}#vd .row{justify-content:center}
 .verdict{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0}
+.vline{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,20px)}.vline .hn{margin:0;white-space:nowrap}
 #nx{font-size:20px;min-height:58px;padding:12px 34px}
 .rankrow{display:flex;align-items:center;gap:clamp(10px,3vw,28px);margin:4px 0 6px}
 .rankrow .score{flex-wrap:nowrap;white-space:nowrap}
@@ -1074,7 +1075,7 @@ function reveal(timeout){
     <p class="q">${esc(q[0])}</p>
     <div class="cut" id="cw">${bar(a,{mark:g,id:'rb',cover:!RM,md:'0s'})}<div class="slash" id="sl" style="left:${a}%"></div></div>
     <div class="${RM?'':'wait'}" id="vd">
-    <div class="verdict"><span class="pts" id="pt">+0</span><span><b class="hn">${tile(g,a)} ${hitName(g,a)}</b>${g==null?(timeout?'Time ran out.':'No answer.'):off===0?'Exactly right.':'Off by '+off+'.'}${side!==''?' You’re with the '+side+'% who said '+(st.a[cur]===1?'yes':'no')+'.':''}</span></div>
+    <div class="verdict"><div class="vline"><span class="pts" id="pt">+0</span><b class="hn">${tile(g,a)} ${hitName(g,a)}</b></div><span>${g==null?(timeout?'Time ran out.':'No answer.'):off===0?'Exactly right.':'Off by '+off+'.'}${side!==''?' You’re with the '+side+'% who said '+(st.a[cur]===1?'yes':'no')+'.':''}</span></div>
     ${c.real?'<p class="small soft">So far: '+c.n+' players today. Scores are final at midnight.</p>':''}
     <div class="row"><button id="nx">${cur<N-1?'Next question':'See my results'}</button></div></div>`;
   const score=()=>{const el=$('pt');if(!el)return;$('vd').classList.remove('wait');el.classList.add('pop');countUp(el,0,p,500,'','+');
