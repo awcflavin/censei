@@ -19,7 +19,7 @@ header,main,footer{position:relative;z-index:1}
 .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .in{max-width:720px;margin:0 auto}
 header{padding-block:16px}
-header .in{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .in{min-height:39px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .logo{font:22px/1 'Rubik Mono One',Impact,sans-serif;letter-spacing:.5px;display:flex;gap:.35em;align-items:baseline}
 .logo .s{background:linear-gradient(100deg,var(--yes) 0 54%,var(--no) 54% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .meta{margin-left:auto;text-align:right;line-height:1.3;font-weight:600}
@@ -161,7 +161,7 @@ footer{padding-block:0 24px;font-size:14px;color:var(--soft)}
 <div id="fx" aria-hidden="true"></div>
 <header class="band"><div class="in">
   <div class="logo"><span class="s">CENSEI</span></div>
-  <div class="meta"><div id="dayno">Day 1</div><div id="date" class="small"></div></div>
+  <div class="meta"><div id="date"></div></div>
 </div></header>
 <main class="band"><div class="in"><div class="panel" id="app" aria-live="polite"></div></div></main>
 <script>
@@ -187,6 +187,7 @@ const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=new Date();today.setHours(0,0,0,0);
 const yest=new Date(today);yest.setDate(yest.getDate()-1);
+// only picks which set of questions a date gets; never shown
 const dayNo=d=>Math.round((d-START)/864e5)+1;
 const qsFor=d=>{const set=((dayNo(d)-1)%10+10)%10;return Q.slice(set*N,set*N+N)};
 const TK=keyOf(today),YK=keyOf(yest);
@@ -200,7 +201,6 @@ const tile=(g,a)=>cutOf(g,a)[2],hitName=(g,a)=>cutOf(g,a)[1];
 const RANKS=[[650,'Sensei'],[550,'Samurai'],[450,'Swordsman'],[350,'Apprentice'],[250,'Rookie'],[0,'Dojo Dunce']];
 const rankOf=t=>RANKS.find(r=>t>=r[0])[1];
 
-$('dayno').textContent='Day '+dayNo(today);
 $('date').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 
 let st=store.get(TK)||{a:[],g:[],done:false};
@@ -975,7 +975,7 @@ function home(){
       <div><b>Guess</b>Drag the bar to the share of players who said yes.</div>
       <div><b>Score</b>Up to 100 a question. Finals lock at midnight.</div>
     </div>
-    <div class="row">${st.done?'<button class="go" id="see">See today’s results</button>':`<button class="go" id="go">${st.a.length?'Continue: question '+(st.a.length+1):'Play Day '+dayNo(today)}</button>`}</div>
+    <div class="row">${st.done?'<button class="go" id="see">See today’s results</button>':`<button class="go" id="go">${st.a.length?'Continue: question '+(st.a.length+1):'Play today’s questions'}</button>`}</div>
     ${yc}`;
   chip();
   const go=$('go'),see=$('see');
@@ -1994,7 +1994,7 @@ function results(){
   if(c.real){const others=c.rows.map(r=>total(r,c.pct));const below=others.filter(x=>x<t).length;rank=`Better than ${Math.round(100*below/others.length)}% of today’s ${c.n} players so far.`}
   const tiles=c.pct.map((a,i)=>tile(st.g[i],a));
   const ans=st.a.filter(v=>v!=null);setSplit(ans.length?ans.filter(v=>v===1).length/ans.length:.5);
-  app.innerHTML=`<h2>Day ${dayNo(today)} results</h2>
+  app.innerHTML=`<h2>Today’s results</h2>
     <div class="rankrow"><div class="rankart" aria-hidden="true">${RANK_ART.svg(rk,'r')}</div>
       <div><div class="score"><span class="big" id="sc">0</span><span class="of">/ 700</span></div>
       <div class="rank" id="rk">${rk}</div></div></div>
@@ -2009,7 +2009,7 @@ function results(){
   if(t>=500)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
   $('hm').onclick=home;
   $('cp').onclick=async()=>{
-    const txt=`CENSEI · Day ${dayNo(today)} · ${rk}\n${t}/700\n${tiles.join('')}`;
+    const txt=`CENSEI · ${today.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${rk}\n${t}/700\n${tiles.join('')}`;
     try{await navigator.clipboard.writeText(txt);$('cpm').textContent='Copied.'}catch(e){$('cpm').textContent=txt}
   };
 }
