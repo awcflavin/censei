@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Censei</title>
-<meta name="claude:search" content="Censei is a daily yes-or-no guessing game: the name blends census and sensei. Each day everyone gets the same six questions; you answer each one, then drag a gold and white bar to guess what percentage of players said yes, and score up to 100 points for each guess. It is set in a night-time arena in teal and gold: on every reveal a full-screen anime cut-in shows a swordsman leaping out, hanging in the air in front of the moon and cutting, and the screen splits apart exactly at the true percentage. Other reveal styles are a 3D armoured samurai, an ink-brush silhouette against a yellow sun, or a video clip the player uploads. An animated crowd splits into two colours, with a countdown ring, confetti and a shareable emoji score grid, like Wordle-style daily games and crowd-polling party games.">
+<meta name="claude:search" content="Censei is a daily yes-or-no guessing game: the name blends census and sensei. Each day everyone gets the same six questions; you answer each one, then drag a gold and white bar to guess what percentage of players said yes, and score up to 100 points for each guess. It is set in a night-time arena in teal and gold: on every reveal a full-screen anime cut-in shows a swordsman leaping up, raising the blade overhead and cutting, and the screen splits apart exactly at the true percentage. Other reveal styles are a 3D armoured samurai, an ink-brush silhouette against a yellow sun, or a video clip the player uploads. An animated crowd splits into two colours, with a countdown ring, confetti and a shareable emoji score grid, like Wordle-style daily games and crowd-polling party games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rubik+Mono+One&family=Yuji+Syuku&display=swap" rel="stylesheet">
@@ -542,10 +542,14 @@ function confetti(n=120){
     // sky
     const sg=cx.createLinearGradient(0,0,0,vpy);sg.addColorStop(0,css(C.skyTop));sg.addColorStop(.6,css(C.skyMid));sg.addColorStop(1,css(C.skyLow));cx.fillStyle=sg;cx.fillRect(-w,-h,w*3,vpy+h);
     for(const s of T.stars){cx.fillStyle=`rgba(230,242,239,${.25+.3*Math.sin(t*s.sp+s.ph)**2})`;cx.fillRect(s.x,s.y,s.r,s.r)}
-    // the moon, gold, with a soft halo and faint seas
+    // the moon, gold, with a soft halo and craters
     const m=T.moon;let rg=cx.createRadialGradient(m.x,m.y,m.r*.8,m.x,m.y,m.r*4.2);rg.addColorStop(0,'rgba(247,213,130,.16)');rg.addColorStop(1,'rgba(247,213,130,0)');cx.fillStyle=rg;cx.fillRect(m.x-m.r*4.2,m.y-m.r*4.2,m.r*8.4,m.r*8.4);
     rg=cx.createRadialGradient(m.x-m.r*.3,m.y-m.r*.3,m.r*.1,m.x,m.y,m.r);rg.addColorStop(0,'#ecd596');rg.addColorStop(1,'#cfa757');cx.fillStyle=rg;cx.beginPath();cx.arc(m.x,m.y,m.r,0,7);cx.fill();
-    cx.fillStyle='rgba(150,110,50,.1)';for(const [a,b,r] of [[-.34,-.28,.3],[-.12,-.36,.24],[-.42,.02,.22],[.22,-.12,.2],[.36,.02,.16],[.1,.42,.14]]){cx.beginPath();cx.arc(m.x+a*m.r,m.y+b*m.r,r*m.r,0,7);cx.fill()}
+// craters spread over the whole face, a few large and more small, flattened toward the edge as on a sphere; each has a shaded bowl and a lit far lip
+    for(const [a,b,r] of [[-.36,-.3,.19],[.3,.3,.21],[.34,-.36,.13],[-.3,.36,.14],[-.02,.0,.12],[.02,-.62,.1],[-.7,.06,.12],[.68,-.02,.11],[.02,.68,.11],[-.02,-.33,.055],[.36,-.04,.06],[-.34,.04,.06],[.64,-.42,.07],[-.6,.5,.07],[.02,.36,.05],[-.6,-.5,.06],[.58,.56,.07],[.3,-.7,.05],[-.32,.74,.06]]){
+      const d=Math.hypot(a,b),sq=Math.sqrt(1-d*d),R=r*m.r;cx.save();cx.translate(m.x+a*m.r,m.y+b*m.r);cx.rotate(Math.atan2(b,a));cx.scale(sq,1);
+      cx.fillStyle='rgba(140,98,40,.2)';cx.beginPath();cx.arc(0,0,R,0,7);cx.fill();cx.restore();
+      cx.save();cx.translate(m.x+a*m.r+R*.13,m.y+b*m.r+R*.13);cx.rotate(Math.atan2(b,a));cx.scale(sq,1);cx.fillStyle='rgba(240,214,150,.22)';cx.beginPath();cx.arc(0,0,R*.8,0,7);cx.fill();cx.restore()}
     // thin clouds drifting across, lit from below near the moon
     for(const c of T.clouds){c.x+=c.v*dt;if(c.x>w+c.len)c.x=-c.len*1.2;
       const near=Math.max(0,1-Math.hypot(c.x+c.len/2-m.x,c.y-m.y)/(m.r*7));
@@ -1637,13 +1641,13 @@ const ANIME=(()=>{
     const F=KEY.float.ink,P2=d=>new Path2D(d),wa=[0,-28],W=[12,12.5,9.5,4.5];
     const A={lean:24,head:-30,fa:[[22,-78],[40,-70],[54,-76],[66,-94]],ba:[[12,-76],[-6,-74],[-22,-62],[-36,-46]],sd:158,obi:[-15,-37,15,-32],
       hip:'M -15,-34 L 15,-30 L 18,-8 C 8,6 -6,6 -18,-6 Z',
-      lead:'M 8,-32 C 26,-38 44,-42 58,-38 C 65,-35 66,-28 62,-22 C 57,-8 54,6 53,22 L 25,17 C 29,6 30,-2 30,-8 C 20,-2 8,2 -2,2 Z',lf:'M 33,18 L 45,20 L 52,32 L 40,35 Z',
-      back:'M 8,0 C 2,18 -10,34 -26,48 C -38,60 -50,70 -62,82 L -82,62 C -66,50 -54,40 -44,28 C -32,12 -24,-8 -15,-32 Z',bf:'M -76,66 L -66,77 L -82,94 L -91,88 Z',
+      lead:'M 8,-32 C 26,-38 44,-42 58,-38 C 65,-35 66,-28 62,-22 C 57,-8 54,6 53,22 L 25,17 C 29,6 30,-2 30,-8 C 20,-2 8,2 -2,2 Z',lf:'M 33.1,18.3 L 52.0,24.8 L 52.0,31.2 L 29.3,23.3 Z',
+      back:'M 8,0 C 2,18 -10,34 -26,48 C -38,60 -50,70 -62,82 L -82,62 C -66,50 -54,40 -44,28 C -32,12 -24,-8 -15,-32 Z',bf:'M -79.3,62.7 L -78.8,79.7 L -71.1,81.1 L -70.2,64.5 Z',
       pl:[16,-26,52,-30,50,-24,42,16,-4,-2,-58,66,-12,-12,-70,62,6,-40,20,-68]};
     const B={lean:-13,head:22,fa:[[5,-73],[27,-83],[42,-108],[1,-143]],ba:[[-17,-72],[-34,-84],[-45,-110],[-12,-144]],sd:213,obi:[-16,-33,15,-36],
       hip:'M -16,-31 L 15,-34 L 20,-8 C 10,6 -6,6 -18,-6 Z',
-      lead:'M 8,-34 C 28,-36 46,-30 58,-19 C 64,-12 63,-5 57,1 C 49,13 41,25 34,38 L 9,26 C 17,15 22,7 26,-1 C 16,3 6,5 -4,4 Z',lf:'M 15,30 L 27,36 L 29,50 L 17,49 Z',
-      back:'M 13,0 C 16,18 15,34 8,46 C -4,60 -30,67 -58,69 L -62,43 C -46,41 -33,37 -24,29 C -23,12 -21,-10 -16,-32 Z',bf:'M -59,47 L -57,62 L -78,68 L -85,58 Z',
+      lead:'M 8,-34 C 28,-36 46,-30 58,-19 C 64,-12 63,-5 57,1 C 49,13 41,25 34,38 L 9,26 C 17,15 22,7 26,-1 C 16,3 6,5 -4,4 Z',lf:'M 15.8,29.1 L 32.3,40.5 L 30.5,46.5 L 10.8,32.9 Z',
+      back:'M 13,0 C 16,18 15,34 8,46 C -4,60 -30,67 -58,69 L -62,43 C -46,41 -33,37 -24,29 C -23,12 -21,-10 -16,-32 Z',bf:'M -60.2,45.2 L -69.9,59.2 L -64.5,64.9 L -54.0,52.0 Z',
       pl:[18,-26,50,-14,48,-8,26,30,4,4,-48,60,-10,-6,-54,50,2,-40,-8,-68]};
     const nums=(a,b,k)=>{const q=b.match(/-?[\d.]+/g);let i=0;return a.replace(/-?[\d.]+/g,v=>mix(+v,+q[i++],k).toFixed(2))};
     // arms swing round the shoulder instead of cutting straight across the body
