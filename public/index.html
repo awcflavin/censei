@@ -39,6 +39,8 @@ button.go:active{transform:translateY(4px);box-shadow:0 2px 0 #b07a10}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yes);outline-offset:3px}
 button:disabled{opacity:.35;cursor:default}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#go,#see{font-size:25px;min-height:66px;min-width:min(260px,100%)}
+@media(max-width:600px){#go.long,#see{font-size:18px;padding-inline:18px}}
 /* hero */
 .big-logo{font:clamp(44px,11vw,92px)/.9 'Rubik Mono One',Impact,sans-serif;margin:4px 0 14px;letter-spacing:-1px}
 .big-logo small{display:block;font-size:.32em;letter-spacing:.3em;color:var(--soft);margin-bottom:8px}
@@ -975,7 +977,7 @@ function home(){
       <div><b>Guess</b>Drag the bar to the share of players who said yes.</div>
       <div><b>Score</b>Up to 100 a question. Finals lock at midnight.</div>
     </div>
-    <div class="row" style="justify-content:center">${st.done?'<button class="go" id="see">See today’s results</button>':`<button class="go" id="go">${st.a.length?'Continue: question '+(st.a.length+1):'Play'}</button>`}</div>
+    <div class="row" style="justify-content:center">${st.done?'<button class="go" id="see">See today’s results</button>':`<button class="go${st.a.length?' long':''}" id="go">${st.a.length?'Continue: question '+(st.a.length+1):'Play'}</button>`}</div>
     ${yc}`;
   chip();
   const go=$('go'),see=$('see');
