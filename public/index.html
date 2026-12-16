@@ -235,13 +235,12 @@ const dayNo=d=>Math.round((d-START)/864e5)+1;
 const qsFor=d=>{const set=((dayNo(d)-1)%10+10)%10;return Q.slice(set*ROW,set*ROW+N)}   // each line of Q is one day; its seventh question is a spare;
 const TK=keyOf(today),YK=keyOf(yest);
 const store={get(k){try{return JSON.parse(localStorage.getItem('split:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('split:'+k,JSON.stringify(v))}catch(e){}}};
-const pts=(g,a)=>g==null?0:Math.max(0,Math.round(100-2.5*Math.abs(g-a)));
-// each question's result: a name and a tile for the share grid, by how far the guess was off
-const CUTS=[[0,'Flawless Cut','⚔️'],[3,'Clean Slice','🎯'],[10,'Sharp Slash','⚡'],[20,'Glancing Blow','💫'],[30,'Wild Swing','🌀'],[100,'Whiff','🍃']];
-const cutOf=(g,a)=>{if(g==null)return [null,'Still Sheathed','💤'];const d=Math.abs(g-a);return CUTS.find(c=>d<=c[0])};
-const tile=(g,a)=>cutOf(g,a)[2],hitName=(g,a)=>cutOf(g,a)[1];
+// each question's result, by how far the guess was off: [off by at most, name, tile for the share grid, points]
+const CUTS=[[0,'Flawless Cut','⚔️',100],[3,'Clean Slice','🎯',90],[10,'Sharp Slash','⚡',75],[20,'Glancing Blow','💫',50],[30,'Wild Swing','🌀',25],[100,'Whiff','🍃',0]];
+const cutOf=(g,a)=>{if(g==null)return [null,'Still Sheathed','💤',0];const d=Math.abs(g-a);return CUTS.find(c=>d<=c[0])};
+const tile=(g,a)=>cutOf(g,a)[2],hitName=(g,a)=>cutOf(g,a)[1],pts=(g,a)=>cutOf(g,a)[3];
 // the day's rank: what level of swordsman your total makes you
-const RANKS=[[560,'Sensei'],[470,'Samurai'],[390,'Swordsman'],[300,'Apprentice'],[210,'Rookie'],[0,'Dojo Dunce']];
+const RANKS=[[525,'Sensei'],[450,'Samurai'],[375,'Swordsman'],[300,'Apprentice'],[200,'Rookie'],[0,'Dojo Dunce']];
 const rankOf=t=>RANKS.find(r=>t>=r[0])[1];
 
 $('date').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -2107,7 +2106,7 @@ function results(){
       <div class="mini"><div class="y" style="width:${a}%"></div>${g!=null?`<div class="mk" style="left:${g}%"></div>`:''}</div>
       <span class="d">${hitName(g,a)} · ${a}% said yes · ${g==null?'no guess':'you guessed '+g+'%'}${st.a[i]!=null?' · you said '+(st.a[i]?'yes':'no'):''}</span></div>`}).join('')}</div>`;
   countUp($('sc'),0,t,1200);
-  if(t>=430)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
+  if(t>=410)setTimeout(()=>{confetti(180);scene.cheer=1},1200);else scene.cheer=.5;
   $('hm').onclick=home;
   $('cp').onclick=async()=>{
     const txt=`CENSEI · ${today.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${rk}\n${t}/${N*100}\n${tiles.join('')}`;
