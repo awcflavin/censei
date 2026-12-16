@@ -24,7 +24,7 @@ header .in{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .logo .s{background:linear-gradient(100deg,var(--yes) 0 54%,var(--no) 54% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .meta{margin-left:auto;text-align:right;line-height:1.3;font-weight:600}
 .meta .small{color:var(--soft)}
-main{padding-block:clamp(10px,3vw,30px) 190px}
+main{padding-block:calc(clamp(10px,3vw,30px) + clamp(10px,2.6vh,28px)) 190px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:clamp(18px,4vw,32px)}
 h1,h2{font-family:'Archivo Black',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 12px}
 h2{font-size:clamp(24px,4vw,32px)}
@@ -215,7 +215,8 @@ let draw=()=>{};
 const lerp=(a,b,k)=>a+(b-a)*k;
 const rgb=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
 function resize(){
-  const d=Math.min(devicePixelRatio||1,2);scene.w=innerWidth;scene.h=innerHeight;
+  const d=Math.min(devicePixelRatio||1,2);scene.w=innerWidth;scene.h=innerHeight;scene.dy=Math.max(10,Math.min(28,innerHeight*.026));   // matches the nudge in main's top padding
+  
   cv.width=scene.w*d;cv.height=scene.h*d;cx.setTransform(d,0,0,d,0,0);
   if(RM)draw(0);
 }
@@ -348,7 +349,7 @@ function confetti(n=120){
   /* ---------- lay out the town, once per screen size ---------- */
   function seed(){
     const w=scene.w,h=scene.h,port=h>w*1.05;rs=7;
-    vpx=w/2;vpy=port?h*(w<600?.785:.66):h*.5;f=port?w*.62:Math.min(w*.42,h*.75);
+    vpx=w/2;vpy=(port?h*(w<600?.785:.66):h*.5)+scene.dy;f=port?w*.62:Math.min(w*.42,h*.75);
     T.w=w;T.h=h;T.port=port;
     // rows of buildings either side of the street, and two rows behind each
     T.bld=[];
@@ -414,7 +415,7 @@ function confetti(n=120){
     // sky: stars, moon, thin clouds
     T.stars=[];for(let i=0;i<150;i++)T.stars.push({x:Math.random()*w,y:Math.random()*(vpy-h*.06),r:Math.random()<.85?.7:1.2,ph:rr(0,6),sp:rr(.4,1.4)});
     const mr=Math.min(w,h)*(port?.07:.055);
-    T.moon=port?{x:w*(w<600?.66:.78),y:w<600?vpy-h*.03:Math.max(h*.18,vpy-h*.2),r:mr}:{x:w-Math.max(w*.07,(w/2-340)/2)*1.05,y:h*.2,r:mr};
+    T.moon=port?{x:w*(w<600?.66:.78),y:w<600?vpy-h*.03:Math.max(h*.18,vpy-h*.2),r:mr}:{x:w-Math.max(w*.07,(w/2-340)/2)*1.05,y:h*.2+scene.dy,r:mr};
     T.clouds=[];for(let i=0;i<5;i++)T.clouds.push({x:Math.random()*w*1.3-w*.15,y:rr(h*.08,vpy-h*.12),len:rr(w*.12,w*.28),th:rr(h*.012,h*.022),v:rr(3,8),seed:rr(0,9)});
     T.smoke=[];
   }
@@ -541,7 +542,7 @@ function confetti(n=120){
   const layer=(w,h)=>{const d=Math.min(devicePixelRatio||1,2),c=document.createElement('canvas');c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);return [c,g]};
 
   function seed(){
-    const w=D.w=scene.w,h=D.h=scene.h,port=h>w*1.05,fy=D.fy=h*(port?.7:.67),top=h*.07,wide=w>900;
+    const w=D.w=scene.w,h=D.h=scene.h,port=h>w*1.05,fy=D.fy=h*(port?.7:.67)+scene.dy,top=h*.07,wide=w>900;
     let [c,g]=layer(w,h);
     // wall
     let q=g.createLinearGradient(0,0,0,fy);q.addColorStop(0,'#050d0c');q.addColorStop(1,'#12211d');g.fillStyle=q;g.fillRect(0,0,w,fy);
@@ -576,8 +577,8 @@ function confetti(n=120){
     // quiet corners
     q=g.createRadialGradient(w/2,h*.5,Math.min(w,h)*.35,w/2,h*.5,Math.hypot(w,h)*.56);q.addColorStop(0,'rgba(2,7,7,0)');q.addColorStop(1,'rgba(2,7,7,.62)');g.fillStyle=q;g.fillRect(0,0,w,h);
     D.room=c;
-    D.cat=wide?{x:w-sx*.55,y:fy+(h-fy)*.3,k:1.55}:{x:w*.83,y:h*(w<600?.8:.8),k:w<600?1.05:1.4};
-    D.lamp=wide?{x:sx*.45,y:fy+(h-fy)*.24,s:1}:{x:w*.13,y:h*.81,s:w<600?.62:.9};
+    D.cat=wide?{x:w-sx*.55,y:fy+(h-fy)*.3,k:1.55}:{x:w*.83,y:h*(w<600?.84:.8)+scene.dy,k:w<600?1.05:1.4};
+    D.lamp=wide?{x:sx*.45,y:fy+(h-fy)*.24,s:1}:{x:w*.13,y:h*(w<600?.85:.81)+scene.dy,s:w<600?.62:.9};
     // a pair of paper doors, each drawn once: two leaves of lattice in a dark frame
     const hw=Math.ceil(w/2);[c,g]=layer(hw,h);q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#46341d');q.addColorStop(.6,'#634522');q.addColorStop(1,'#442d16');g.fillStyle=q;g.fillRect(0,0,hw,h);
     const lv=wide?2:1,lw=hw/lv;g.strokeStyle='#1f140a';g.lineWidth=3.5;const cols=wide?4:3,rows=Math.round(h/(lw/cols)/1.25);
