@@ -1816,7 +1816,10 @@ const CLIP=(()=>{
 })();
 
 /* ---------- reveal style switch, and the clip set-up panel ---------- */
+// The other reveals (3D samurai, ink cut-in, video clip) are kept but switched off. Set this to true to bring back the button and ?fx=
+const REVEAL_PICKER=false;
 const FXUI=(()=>{
+  if(!REVEAL_PICKER)return {mode:()=>'anime'};
   const MODES={anime:'Anime cut-in','3d':'3D samurai',ink:'Ink cut-in',clip:'Video clip'};
   // ?fx=ink (or 3d, clip) in the address picks a style for that page, handy for comparing side by side
   let qp=new URLSearchParams(location.search).get('fx');if(!MODES[qp])qp=null;
