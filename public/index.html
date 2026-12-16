@@ -94,7 +94,8 @@ button:disabled{opacity:.35;cursor:default}
 .dots{display:flex;gap:6px}
 .dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
 .dots i.d{background:var(--soft)}.dots i.c{background:var(--yes);box-shadow:0 0 0 4px rgba(247,183,51,.25)}
-.clock{margin-left:auto;position:relative;width:60px;height:60px;flex:none}
+.tally{margin-left:auto;display:flex;align-items:baseline;gap:7px;font-size:14px;color:var(--soft)}.tally b{font:26px/1 Anton,Impact,sans-serif;font-weight:400;color:var(--yes);min-width:1.1em;text-align:right}
+.clock{position:relative;width:60px;height:60px;flex:none}
 .clock svg{width:100%;height:100%;transform:rotate(-90deg)}
 .clock circle{fill:none;stroke-width:5}
 .clock .trk{stroke:var(--line)}
@@ -160,7 +161,7 @@ footer{padding-block:0 24px;font-size:14px;color:var(--soft)}
   .steps div{display:grid;grid-template-columns:66px minmax(0,1fr);column-gap:14px;align-items:center;border-radius:16px;padding:10px 14px;min-height:58px;font-size:14px;line-height:1.3}
   .steps b{font-size:23px;margin:0}
   #go,#see{min-height:60px}#go:not(.long){font-size:31px;padding-block:10px}
-  .top{margin-bottom:10px}.clock{width:50px;height:50px}.clock span{font-size:22px}
+  .top{margin-bottom:10px;gap:10px}.top>span{white-space:nowrap;flex:none}.dots{gap:4px;flex:none}.dots i{width:8px;height:8px}.dots i.c{box-shadow:0 0 0 3px rgba(247,183,51,.25)}.tally{font-size:13px;gap:5px}.tally b{font-size:23px}.clock{width:50px;height:50px}.clock span{font-size:22px}
   .panel>.q{font-size:clamp(23px,7.2vw,28px);line-height:1.1;margin-bottom:14px}
   .yn{margin-bottom:16px}.yn button{min-height:64px}
   .ask{font-size:15px;line-height:1.35;margin-bottom:8px}
@@ -1037,10 +1038,14 @@ function home(){
 
 function dots(){return `<div class="dots">${Array.from({length:N},(_,i)=>`<i class="${i<cur?'d':i===cur?'c':''}"></i>`).join('')}</div>`}
 
+// points from the questions already finished, shown at the top of every question
+const soFar=n=>{const p=crowd(TK,today).pct;let t=0;for(let i=0;i<n;i++)t+=pts(st.g[i],p[i]);return t};
+const tally=n=>`<span class="tally">Score <b id="tl">${n}</b></span>`;
+
 function ask(){
   const enter=screen==='home'&&!RM;clearFx();screen='ask';pick=null;guess=50;setSplit(null);scene.tense=0;
   const q=qsFor(today)[cur];
-  app.innerHTML=`<div class="top">${dots()}<span class="soft small">${cur+1} of ${N}</span>
+  app.innerHTML=`<div class="top">${dots()}<span class="soft small">${cur+1} of ${N}</span>${tally(soFar(cur))}
       <div class="clock" id="ck"><svg viewBox="0 0 48 48"><circle class="trk" cx="24" cy="24" r="21"/><circle class="rg" id="rg" cx="24" cy="24" r="21"/></svg><span id="clk">${SECS}</span></div></div>
     <p class="q">${esc(q[0])}</p>
     <div class="yn"><button class="by" id="by">YES</button><button class="bn" id="bn">NO</button></div>
@@ -1076,14 +1081,14 @@ function reveal(timeout){
   screen='reveal';
   const q=qsFor(today)[cur],c=crowd(TK,today),a=c.pct[cur],g=st.g[cur],p=pts(g,a);
   const side=st.a[cur]==null?'':st.a[cur]===1?a:100-a,off=g==null?null:Math.abs(g-a);
-  app.innerHTML=`<div class="top">${dots()}<span class="soft small">${cur+1} of ${N}</span></div>
+  app.innerHTML=`<div class="top">${dots()}<span class="soft small">${cur+1} of ${N}</span>${tally(soFar(cur))}</div>
     <p class="q">${esc(q[0])}</p>
     <div class="cut" id="cw">${bar(a,{mark:g,id:'rb',cover:!RM,md:'0s'})}<div class="slash" id="sl" style="left:${a}%"></div></div>
     <div class="${RM?'':'wait'}" id="vd">
     <div class="verdict"><div class="vline"><span class="pts" id="pt">+0</span><b class="hn">${tile(g,a)} ${hitName(g,a)}</b></div><span>${g==null?(timeout?'Time ran out.':'No answer.'):off===0?'Exactly right.':'Off by '+off+'.'}${side!==''?' You’re with the '+side+'% who said '+(st.a[cur]===1?'yes':'no')+'.':''}</span></div>
     ${c.real?'<p class="small soft">So far: '+c.n+' players today. Scores are final at midnight.</p>':''}
     <div class="row"><button id="nx">${cur<N-1?'Next question':'See my results'}</button></div></div>`;
-  const score=()=>{const el=$('pt');if(!el)return;$('vd').classList.remove('wait');el.classList.add('pop');countUp(el,0,p,500,'','+');
+  const score=()=>{const el=$('pt');if(!el)return;$('vd').classList.remove('wait');el.classList.add('pop');countUp(el,0,p,500,'','+');if(p)countUp($('tl'),soFar(cur),soFar(cur)+p,700);
     $('nx').focus({preventScroll:true});
     if(off!=null&&off<=3){confetti();scene.cheer=1}else if(p>=75)scene.cheer=.6};
   if(RM){setSplit(a/100);score()}else samuraiCut(a,score);
