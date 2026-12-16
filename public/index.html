@@ -114,8 +114,9 @@ button:disabled{opacity:.35;cursor:default}
 .pts{font:clamp(52px,10vw,80px)/1 Anton,Impact,sans-serif;color:var(--yes);display:inline-block}
 .pop{animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:none}}
-.verdict{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0}
-.verdict span:last-child{flex:1 1 220px}
+#vd{text-align:center;text-wrap:balance}#vd .row{justify-content:center}
+.verdict{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0}
+#nx{font-size:20px;min-height:58px;padding:12px 34px}
 .rankrow{display:flex;align-items:center;gap:clamp(10px,3vw,28px);margin:4px 0 6px}
 .rankrow .score{flex-wrap:nowrap;white-space:nowrap}
 .rankart{width:clamp(82px,23vw,184px);flex:none;animation:rk .55s 1.2s both cubic-bezier(.3,1.6,.5,1)}
