@@ -264,6 +264,8 @@ function resize(){
   cv.width=scene.w*d;cv.height=scene.h*d;cx.setTransform(d,0,0,d,0,0);
   if(RM)draw(0);
 }
+// where the gold ends on the big home logo, 0..1: the street lanterns follow it
+function logoCut(){const l=document.querySelector('.big-logo .s'),v=l&&parseFloat(getComputedStyle(l).getPropertyValue('--cut'));return v?v/100:.52}
 function setSplit(v){scene.split=v;if(RM)draw(0)}
 function confetti(n=120){
   if(RM)return;const cs=['#f7b733','#e6f2ef','#ff7a59','#7fe0c8'];
@@ -530,6 +532,7 @@ function confetti(n=120){
   draw=function(now){
     if(T.w!==scene.w||T.h!==scene.h||!T.town)seed();
     const w=scene.w,h=scene.h,t=now/1000,dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+    if(screen==='home')scene.split=logoCut();
     scene.mix+=((scene.split==null?0:1)-scene.mix)*(RM?1:.06);
     const cut=(scene.split==null?.5:scene.split)*w;
     cx.save();
@@ -552,9 +555,9 @@ function confetti(n=120){
       for(const s of T.smoke){s.l+=dt;s.x+=s.vx*dt-(4+scene.cheer*20)*dt*(s.l/s.m)*vs*.03;s.y+=s.vy*dt;s.r+=dt*vs*.07;
         const a=.1*Math.min(1,s.l*2)*Math.max(0,1-s.l/s.m);cx.fillStyle=`rgba(170,205,198,${a})`;cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}
       T.smoke=T.smoke.filter(s=>s.l<s.m)}
-    // lanterns: paper lanterns swaying a little, warm; after a reveal they take the side of the split they hang on
+    // lanterns: paper lanterns swaying a little, warm; on the home screen they turn gold or white in step with the logo, on the results with the split
     for(const l of T.lan){const sc=f/l.Z,hk=P(l.X,l.Y,l.Z),a=Math.sin(t*1.1+l.ph)*.07*(1+scene.cheer*2)+(scene.tense?Math.sin(t*9+l.ph)*.03:0);
-      const fl=.85+.1*Math.sin(t*3.1+l.fl)+.05*Math.sin(t*7.3+l.fl),side=hk[0]<cut?COL.yes:COL.no,lc=mixc(COL.yes,side,scene.mix);
+      const fl=.85+.1*Math.sin(t*3.1+l.fl)+.05*Math.sin(t*7.3+l.fl),side=mixc(COL.no,COL.yes,Math.max(0,Math.min(1,(cut-hk[0])/(w*.05)+.5))),lc=mixc(COL.yes,side,scene.mix);
       cx.save();cx.translate(hk[0],hk[1]);cx.rotate(a);
       const rx=.27*sc,ry=.36*sc,cy=ry*1.35;
       rg=cx.createRadialGradient(0,cy,0,0,cy,ry*5);rg.addColorStop(0,css(lc,.2*fl));rg.addColorStop(1,css(lc,0));cx.fillStyle=rg;cx.fillRect(-ry*5,cy-ry*5,ry*10,ry*10);
@@ -1025,9 +1028,10 @@ function home(){
   const go=$('go'),see=$('see');
   if(go)go.onclick=()=>{clearInterval(demoT);cur=st.a.length;ask()};
   if(see)see.onclick=()=>{clearInterval(demoT);results()};
+  setSplit(logoCut());
   const demo=[Q[14],Q[16],Q[61],Q[35]];let i=0,prev=50;
   const step=()=>{const d=demo[i++%demo.length],dq=$('dq'),b=$('dbar');if(!dq||!b){clearInterval(demoT);return}
-    dq.textContent=d[0];animBar(b,prev,d[1]);prev=d[1];setSplit(d[1]/100)};
+    dq.textContent=d[0];animBar(b,prev,d[1]);prev=d[1]};
   step();if(!RM)demoT=setInterval(step,3600);
 }
 
