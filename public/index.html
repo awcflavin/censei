@@ -1038,7 +1038,7 @@ function reveal(timeout){
     <p class="q">${esc(q[0])}</p>
     <div class="cut" id="cw">${bar(a,{mark:g,id:'rb',cover:!RM,md:'0s'})}<div class="slash" id="sl" style="left:${a}%"></div></div>
     <div class="${RM?'':'wait'}" id="vd">
-    <div class="verdict"><span class="pts" id="pt">+0</span><span><b class="hn">${tile(g,a)} ${hitName(g,a)}</b>${g==null?(timeout?'Time ran out.':'No answer.'):off===0?'Exactly right.':'You guessed '+g+'%, off by '+off+'.'}${side!==''?' You’re with the '+side+'% who said '+(st.a[cur]===1?'yes':'no')+'.':''}</span></div>
+    <div class="verdict"><span class="pts" id="pt">+0</span><span><b class="hn">${tile(g,a)} ${hitName(g,a)}</b>${g==null?(timeout?'Time ran out.':'No answer.'):off===0?'Exactly right.':'Off by '+off+'.'}${side!==''?' You’re with the '+side+'% who said '+(st.a[cur]===1?'yes':'no')+'.':''}</span></div>
     ${c.real?'<p class="small soft">So far: '+c.n+' players today. Scores are final at midnight.</p>':''}
     <div class="row"><button id="nx">${cur<N-1?'Next question':'See my results'}</button></div></div>`;
   const score=()=>{const el=$('pt');if(!el)return;$('vd').classList.remove('wait');el.classList.add('pop');countUp(el,0,p,500,'','+');
