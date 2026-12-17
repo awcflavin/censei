@@ -1706,7 +1706,7 @@ const ANIME=(()=>{
     const skip=()=>{boost=2.2};addEventListener('pointerdown',skip);
     const stop=()=>{live=false;removeEventListener('pointerdown',skip);root2.style.filter='';app.style.transform=''};
     // timeline (seconds)
-    const J0=1.2,J1=1.8,F1=2.5,C1=2.57,C2=2.65,S0=3.25,FADE=3.58,END=3.93,R0=1.56,R1=2.3;   // R0 to R1: from the leap into the pose at the top
+    const J0=1.2,J1=1.8,F1=2.5,C1=2.61,C2=2.69,S0=3.41,FADE=3.74,END=4.09,R0=1.56,R1=2.3;   // R0 to R1: from the leap into the pose at the top
     const floatHip=[W/2,H*.55],cutHip=[cl(cutX-f*Math.min(W*.3,170*k*.55),W*.12,W*.88),H*.56];
     const fig=(K,x,y,rot,T,wd,o2,sc=1,sx=1,sy=1)=>{g.save();g.translate(x,y);g.rotate(rot);g.scale(f*k*sc*sx,k*sc*sy);const tip=figure(g,typeof K==='string'?KEY[K]:K,T,[wd[0],wd[1]],o2);g.restore();return tip};
     const lines=(cx,cy,n,seed,col,a,r0)=>{const r=rng(seed),R0=Math.hypot(W,H);g.strokeStyle=col;g.globalAlpha=a;
